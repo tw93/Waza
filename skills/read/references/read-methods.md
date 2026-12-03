@@ -32,11 +32,11 @@ The script owns extraction order and content checks: request the source site and
 bash "$READ_SCRIPT_DIR/fetch.sh" --use-proxy "{url}"
 ```
 
-Do not send authenticated, internal, or otherwise sensitive URLs to third-party extraction services or reader plugins. An installed plugin is an optional reader under the same privacy boundary, not automatic permission to disclose a URL. If a reader returns JSON, extract its Markdown-bearing field before answering or saving.
+An installed reader plugin is an optional reader under the same privacy boundary, not automatic permission to disclose a URL.
 
 ## DeepSeek Search and Fetch
 
-Needs `DEEPSEEK_API_KEY` from the DeepSeek platform, exported in the shell profile. Without it the script exits 2 and sends nothing.
+Needs `DEEPSEEK_API_KEY` from the DeepSeek platform, exported in the shell profile.
 
 ```bash
 python3 "$READ_SCRIPT_DIR/deepseek.py" search "{query}" --count 10
@@ -45,7 +45,6 @@ python3 "$READ_SCRIPT_DIR/deepseek.py" fetch "{url}"
 
 - `search` prints numbered results with URL, site, date, `authority` (0-4, 3+ is highly authoritative) and `score` (0-3, 1.5+ is a strong match), plus a 600-800 character summary. Summaries are DeepSeek's index-time snapshot, so read the page before quoting a fact from it.
 - The query is 1-128 characters and supports operators such as `site:`, `lang:` and `after:`. `--content` adds page bodies; `--json` returns the raw response.
-- Each successful request is billed; failed, empty and timed-out requests are not. Plan the query set before running a batch.
 
 ## GitHub URLs
 
@@ -73,7 +72,7 @@ curl -fL "{pdf_url}" -o "$READ_PDF_DIR/input.pdf"
 pdftotext -layout "$READ_PDF_DIR/input.pdf" -
 ```
 
-If local extraction fails, a third-party PDF reader may be used only for a public URL with user opt-in, under the same boundary as the built-in fetcher. Never treat failure as consent.
+If local extraction fails, a third-party PDF reader may be used only for a public URL with user opt-in, under the same boundary as the built-in fetcher.
 
 ### Local PDF file
 
@@ -118,7 +117,7 @@ lark-cli auth login            # one-time login
 lark-cli docs +fetch --doc "{url}" --format json
 ```
 
-`lark-cli docs +fetch` returns structured document JSON, not final Markdown. Extract and convert the useful content before answering; do not return raw JSON.
+`lark-cli docs +fetch` returns structured document JSON, not final Markdown.
 
 ## WeChat Public Account
 

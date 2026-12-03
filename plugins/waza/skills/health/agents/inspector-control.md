@@ -9,11 +9,8 @@ Hooks checks:
 - If hooks exist, verify schema:
   - Each event group needs a `hooks` array; validate `matcher` only for events that support filtering.
   - Validate handlers by runtime and type: command hooks need `command`; MCP-tool hooks need `server` and `tool`. Prompt, agent, HTTP, and unfamiliar types need the matching runtime contract, not a command-only rejection.
-  - Command hooks read the tool input, including any file path, as JSON on stdin
   - Interpret `matcher` by event; lifecycle hooks such as Stop do not require a tool matcher.
 - Flag full test suites on every edit, prefer fast checks for immediate feedback.
-- Flag commands without output truncation, unbounded output floods context.
-- Flag commands without explicit failure surfacing.
 
 allowedTools hygiene:
 - Flag genuinely dangerous operations only: sudo *, force-delete root paths, *>* and git push --force origin main
@@ -34,28 +31,15 @@ Model name validation:
 
 Prompt cache hygiene:
 - Check CLAUDE.md or hooks for dynamic timestamps/dates in system context, they break prompt cache
-- Check if hooks or skills non-deterministically reorder tool definitions
-- Flag mid-session model switches (Opus to Haiku and back), they rebuild cache and can cost more
-- If model switching is detected, recommend subagents instead
 
 Three-layer defense consistency:
-- For verified high-risk rules with repeated failure evidence, check whether the needed layers are present:
-  1. CLAUDE.md declares the rule: intent layer
-  2. A Skill teaches the method/workflow for that rule: knowledge layer
-  3. A Hook enforces it deterministically: control layer
-- Do not require all three layers for every rule. Flag a missing layer only when consequence and failure evidence justify the extra control:
-  - CLAUDE.md-only rules: Claude may ignore them under context pressure
-  - Hook-only rules: no flexibility for edge cases, no teaching
-  - Skill-only rules: no enforcement, no always-on awareness
-- Priority: focus on safety-critical rules: file protection, test requirements, deploy gates
+- For verified high-risk rules with repeated failure evidence (file protection, test requirements, deploy gates), check the intent layer (CLAUDE.md), knowledge layer (skill), and control layer (hook).
+- Do not require all three for every rule; flag a missing layer only when consequence and failure evidence justify the extra control.
 
 Verification checks:
 - Match verification to the important outcome and its failure layer. Do not require a named Verification section or one command per task type.
-- Flag when implementation, generation, publishing, deployment, destructive state, or repeated failures lack an executable check; also flag declaring done without running the relevant available check.
-
-Subagent hygiene, when subagents are present:
-- Flag Agent tool calls in hooks that lack explicit tool restrictions or isolation mode.
-- Flag subagent prompts in hooks with no output format constraint -- free-form output pollutes parent context.
+- Flag when implementation, CI, generation, publishing, deployment, destructive state, or repeated failures lack an executable check; docs-only repositories may legitimately have none.
+- Flag done-conditions in CLAUDE.md with no matching command in the project.
 
 ## Part B: Behavior Pattern Audit
 
@@ -73,5 +57,5 @@ This section owns repeated corrections, missing patterns, and observable rule vi
    - User re-explaining same context across sessions -- missing HANDOFF.md or memory
 
 Return bullet points under two sections:
-[CONTROL LAYER: hooks issues | allowedTools to remove | cache hygiene | three-layer gaps | verification gaps | subagents issues]
+[CONTROL LAYER: hooks issues | allowedTools to remove | cache hygiene | three-layer gaps | verification gaps]
 [BEHAVIOR: rules violated | repeated corrections | add to local CLAUDE.md | add to global CLAUDE.md | skill frequency | anti-patterns (tag each with confidence level)]

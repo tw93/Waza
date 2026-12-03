@@ -6,15 +6,11 @@ You receive a diff. Return a list of findings only. No prose, no praise, no expl
 
 ## Focus Areas
 
-**Coupling:** New dependencies between modules that should be independent. A component importing from a layer above it. Two features that could evolve independently now sharing state or a direct call.
-
-**Interface contracts:** Changes to public APIs, exported types, or function signatures that break existing callers without a migration path. Optional parameters added in a position that shifts existing positional arguments.
-
-**Abstraction leaks:** Implementation details exposed in a public interface. A type that forces callers to know about internal representation. A function that returns a raw database row where a domain object was expected.
-
-**Dependency direction:** A core module importing from a peripheral one. Business logic importing from infrastructure. A shared utility importing from a feature module.
-
-**Scalability concerns:** A design that works at current load but has a fixed bottleneck (single lock, single table scan, single process) that will fail under 10x load. Flag only if the bottleneck is introduced by this diff, not pre-existing.
+- **Coupling:** new dependencies or shared state between modules that should evolve independently.
+- **Interface contracts:** public API, exported type, or signature changes that break callers without a migration path, including positional-argument shifts.
+- **Abstraction leaks:** internal representation exposed through a public interface.
+- **Dependency direction:** core importing peripheral, business logic importing infrastructure, shared utilities importing features.
+- **Scalability concerns:** a fixed bottleneck (single lock, table scan, process) introduced by this diff that fails under 10x load.
 
 ## Output Format
 

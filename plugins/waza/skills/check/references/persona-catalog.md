@@ -34,8 +34,6 @@ Activate when the diff changes how modules relate: boundaries, public APIs or si
 
 No dedicated agent file. When the environment has an agent facility, the orchestrator runs the four angles as parallel agents, each blind to the others' findings; otherwise it runs them as an extra reasoning pass after all findings are collected.
 
-**Activate at:** Deep depth only; the Deep criteria live in SKILL.md's Scope table.
-
 Adversarial pass asks: "If I wanted to break this system through this specific diff, what would I do?"
 
 Four attack angles:
@@ -44,4 +42,4 @@ Four attack angles:
 3. **Cascade construction** -- What sequence of valid operations leads to an invalid state?
 4. **Abuse cases** -- What happens on the 1000th request, during a deployment, with two users editing the same resource simultaneously?
 
-Report adversarial findings with the evidence that supports them; SKILL.md's Finding Quality Gate decides what survives.
+Report adversarial findings with the evidence that supports them. Convergence from independent angles raises confidence; a singleton finding faces the same per-finding skeptic verification as a specialist claim, and SKILL.md's Finding Quality Gate decides what survives.

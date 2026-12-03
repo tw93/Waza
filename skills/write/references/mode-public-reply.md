@@ -1,9 +1,5 @@
 # Public Reply Mode (GitHub issue / PR)
 
-Loaded from `write` when the deliverable is a maintainer reply on a public issue or PR thread.
-
-Activate when: "回复 issue", "reply to PR", "comment on #N", "回 issue", or the user asks for the text of a GitHub issue / PR comment.
-
 Hard rules for the reply body:
 
 1. **Default to one paragraph and one or two sentences.** Open with `@<reporter>` and at most one short thanks. Match the reporter's language unless the user or project names another. No exclamation mark or stacked courtesy ending (`再次感谢`, `Thanks again`).
@@ -23,4 +19,4 @@ For paid / subscribed users, acknowledge the purchase relationship and the incon
 
 For private support channels (DM, in-app reply, support email), drop the report register entirely: short colloquial sentences in the maintainer's own voice, lead with what the user gets rather than how it works, and fewer full stops than documentation would carry.
 
-Closing rule: the closing comment is the reporter's answer, not the investigation; root cause, file names, and reasoning belong in the commit, and a reply that needs scrolling is over-length. When closing as `completed`, the comment must independently explain what was fixed, the channel it arrives on, and the expected release. When closing as `not planned`, it must independently explain the current boundary and an alternative path. Do not rely on prior thread context as the explanation.
+Closing rule: the closing comment is the reporter's answer, not the investigation; a reply that needs scrolling is over-length. When closing as `completed`, the comment must independently explain what was fixed, the channel it arrives on, and the expected release. When closing as `not planned`, it must independently explain the current boundary and an alternative path. Do not rely on prior thread context as the explanation.

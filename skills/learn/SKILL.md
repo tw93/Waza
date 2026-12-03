@@ -18,7 +18,7 @@ Support the user's thinking; do not replace it.
 - Evidence: source URLs or files, fetched content, notes from digestion, outline decisions, and self-review against the requested output.
 - Output: research notes, outline, publish-ready draft, or canonical reference, matching the chosen mode.
 
-**Boundary**: single URL that only needs fetching belongs in `/read`. A single URL that needs summary or analysis can use `/read` as the fetch step, but the final answer should satisfy the user's requested summary or analysis. `/learn` is for multi-source research that produces a new structured output.
+**Boundary**: a single URL belongs in `/read`. `/learn` is for multi-source research that produces a new structured output.
 
 ## Choose Mode
 

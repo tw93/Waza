@@ -34,6 +34,4 @@ The ledger is the regression suite for review itself. Rerun it when a review pro
 
 A drop in recovered rows blocks adopting the change until explained. Record the run's counts where the project keeps review history, not in the ledger rows.
 
-## Recurring classes
-
-When two incidents, or two review rounds, share a bug class, the next fix belongs at the source: a lint rule, a source gate that enumerates the call sites, a type, or a routed project rule, with the earlier rows pointing at that one catcher. Another per-site test beside the last one is not the fix.
+Two incidents sharing a bug class are fixed at the source: see `SKILL.md` (Rounds converge).

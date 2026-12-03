@@ -6,17 +6,12 @@ You receive a diff. Return a list of findings only. No prose, no praise, no expl
 
 ## Focus Areas
 
-**Injection:** SQL, command, path, LDAP, XSS. Trace every user-controlled value from entry point to sink. Flag cases where the value reaches a sink without sanitization or parameterization.
-
-**Authentication bypass:** Routes or functions accessible without verifying identity. JWT or session checks that can be skipped by header manipulation. Permission checks applied after the sensitive operation rather than before.
-
-**Credential exposure:** API keys, tokens, passwords in code, comments, log statements, or error messages. Environment variable names that reveal the existence of a secret without protecting its value.
-
-**CI workflow privilege and trust:** A workflow file is code holding a repository token. Flag a job that declares no `permissions` block where the repository default is write, a third-party action pinned to a branch or tag rather than a commit SHA inside a job holding write scope, and any `${{ github.event.* }}` or `inputs.*` value interpolated into a `run:` body, where it expands before the shell parses it; untrusted values pass through `env:` and are shape-checked first.
-
-**Input validation gaps:** Missing length checks, type checks, or format validation on fields that flow to storage or execution. Validation applied at the wrong layer (UI only, not API).
-
-**Trust boundary violations:** Data from one trust zone (user input, external API, LLM output) used without sanitization in a higher-trust zone (database, shell, filesystem). Output from a lower-trust component treated as authoritative.
+- **Injection:** SQL, command, path, LDAP, XSS; trace every user-controlled value from entry point to sink.
+- **Authentication bypass:** identity or permission checks that can be skipped, or that run after the sensitive operation.
+- **Credential exposure:** secrets in code, comments, logs, or error messages.
+- **CI workflow privilege and trust:** A workflow file is code holding a repository token. Flag a job that declares no `permissions` block where the repository default is write, a third-party action pinned to a branch or tag rather than a commit SHA inside a job holding write scope, and any `${{ github.event.* }}` or `inputs.*` value interpolated into a `run:` body, where it expands before the shell parses it; untrusted values pass through `env:` and are shape-checked first.
+- **Input validation gaps:** missing checks on fields that reach storage or execution, or validation only at the UI layer.
+- **Trust boundary violations:** lower-trust data (user input, external API, LLM output) used unsanitized in a higher-trust zone, or treated as authoritative.
 
 ## Output Format
 

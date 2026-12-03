@@ -11,8 +11,6 @@ These combinations produce silent failures or incoherent output. Never combine t
 | styled-components or emotion + Tailwind | Two competing class systems fighting for the same DOM node |
 | Heroicons + Lucide + Font Awesome in one project | Visual inconsistency, size mismatches, bundle bloat |
 | Multiple Google Font families as display fonts | Competing personalities cancel each other out |
-| Glassmorphism backdrop-filter + solid `border: 1px solid` | Solid borders shatter the layered depth illusion |
-| Dark background + `#ffffff` text at full opacity | Too harsh; use `rgba(255,255,255,0.85)` or `#f0f0f0` |
 | Tailwind v4 `@theme` + dynamically constructed class names | `@theme` tokens generate utility classes JIT; if class names are built from variables or not present in scanned source, the class is purged and styles silently disappear. Fix: use static class names in source files, add to `safelist`, or define custom colors in `:root` + `extend.colors` in `tailwind.config.js` instead of `@theme` |
 
 Before writing the first component, name the single CSS strategy for the project: Tailwind only, CSS Modules only, or CSS-in-JS only. Do not drift from it.
@@ -61,8 +59,6 @@ Never draw illustrative imagery using inline SVG. SVG is for icons and geometric
 
 Check before handoff. Accessibility and the CSS-pattern bans are non-negotiable; everything else below is craft detail in service of the locked direction.
 
-> Treat the sections below as craft details, not defaults. Only apply them when they serve the locked visual direction. If removing a detail changes nothing about how the interface feels, leave it out.
-
 ### Accessibility
 - Icon-only buttons need `aria-label`
 - Actions use `<button>`, navigation uses `<a>` (not `<div onClick>`)
@@ -73,10 +69,9 @@ Check before handoff. Accessibility and the CSS-pattern bans are non-negotiable;
 
 Settle whether it animates before settling how, and let frequency decide. Something the user triggers hundreds of times a day (keyboard shortcut, command palette, hotkey tab switch) gets no animation, because at that repetition motion is indistinguishable from lag; tens of times a day (hover, list navigation, disclosure) gets the shortest form that still reads; occasional surfaces (modal, drawer, toast, sheet) get the standard treatment; rare or once-only moments (onboarding, first result, completion) can carry delight. Never animate a keyboard-initiated state change. If the only answer to "why does this move?" is that it looks nice, and the user will see it daily, delete it.
 
-Once motion is earned, duration follows the element: press feedback 100-160ms, tooltip and small popover 125-200ms, dropdown and select 150-250ms, modal and drawer 200-500ms. An interactive element over 300ms needs a stated reason. Perceived speed is set by the first frame, not the total, so a 200ms ease-out feels faster than a 200ms ease-in covering the same distance; when something feels slow, fix the curve before the number.
+Once motion is earned, duration follows the element: press feedback 100-160ms (`scale(0.96)` when scale fits the product), tooltip and small popover 125-200ms, dropdown and select 150-250ms, modal and drawer 200-500ms. An interactive element over 300ms needs a stated reason. Perceived speed is set by the first frame, not the total, so a 200ms ease-out feels faster than a 200ms ease-in covering the same distance; when something feels slow, fix the curve before the number.
 
 - Honor `prefers-reduced-motion`: disable or reduce animations when set
-- Animate `transform`/`opacity` only (compositor-friendly, no layout thrash)
 - Default to no bounce or elastic easing: real objects decelerate smoothly; use exponential ease-out (`ease-out-quart`, `ease-out-quint`, or `cubic-bezier(0.16,1,0.3,1)`). The exception is motion a finger or pointer is still driving (drag-to-dismiss, press-and-hold, momentum handoff), where a small bounce (`bounce` 0.1-0.3, or spring `dampingFraction` 0.6-0.8) reads as physical rather than decorative. Motion the system starts on its own stays strictly ease-out
 - Never enter from `scale(0)` or exit to it: nothing physical appears out of nothing. Enter from `scale(0.95)` paired with `opacity: 0`; even a barely visible starting size makes the entrance read as an object arriving rather than materializing
 - Anchor the origin to the trigger: popovers, dropdowns, menus, and tooltips scale from the control that opened them, not from their own center (`transform-origin: var(--transform-origin)` in Base UI, `.scaleEffect(_:anchor:)` in SwiftUI). Modals are the exception and stay centered, because nothing anchors them
@@ -84,18 +79,13 @@ Once motion is earned, duration follows the element: press feedback 100-160ms, t
 - Staggered enter: split content into semantic chunks with ~100ms delay; titles into words at ~80ms; typical enter uses `opacity: 0 → 1`, `translateY(12px) → 0`, and `blur(4px) → 0`
 - Subtle exit: use a small fixed `translateY(-12px)` instead of full height; keep duration ~150ms `ease-in`, shorter and softer than enter. That short exit is the only place `ease-in` belongs; on an enter, hover, press, or anything the user is watching for a response, it delays the first frame and reads as lag
 - Contextual icon swaps: animate with `scale: 0.25 → 1`, `opacity: 0 → 1`, and `blur: 4px → 0px`. With a spring library: `{ type: "spring", duration: 0.3, bounce: 0 }`. Without: keep both icons in DOM (one absolute) and cross-fade with CSS using `cubic-bezier(0.2, 0, 0, 1)`. No rotation unless rotation is semantically meaningful (e.g. a chevron indicating direction change)
-- Press feedback: an immediate selected, open, or loading state already acknowledges activation. When that signal is delayed, a restrained active-state change can bridge the gap; if scale fits the product, `scale(0.96)` is one interruptible option. Frequent and reduced-motion interactions keep still feedback
 - Page-load guard: use `initial={false}` on animated presence wrappers for toggles, tabs, and icon swaps to prevent enter animations on first render; do not use it for intentional page-load entrance sequences
 - Overlapping states: if a crossfade reads as two objects, inspect identity, stacking, and container geometry before retuning duration. Distinct objects may need an asymmetric exit/entry or an immediate swap; blur belongs only to an intentional morph, not to hiding duplicated content or a layout jump
 
 ### Performance
 - GPU compositing: only use `will-change` for `transform`, `opacity`, or `filter`. Never `will-change: all`. Add only when you notice first-frame stutter; do not apply preemptively to every element
-- Images: explicit `width` and `height` (prevents layout shift)
-- Below-fold images: `loading="lazy"`
-- Critical fonts: `font-display: swap`
 
 ### Touch and Mobile
-- `touch-action: manipulation` (prevents double-tap zoom delay)
 - Full-bleed layouts: `env(safe-area-inset-*)` for notch devices
 - Modals and drawers: `overscroll-behavior: contain`
 - Hover guard: wrap interactive hover states with `@media(hover:hover)` so they only apply on pointer devices, not touch screens. Tailwind: `[@media(hover:hover)]:hover:bg-...`. Without this, a tapped element on mobile gets a permanent hover state until the next tap elsewhere.
@@ -114,32 +104,14 @@ Once motion is earned, duration follows the element: press feedback 100-160ms, t
 - Minimum hit area: keep every interactive target at least 40×40px so even small controls feel generous and precise; extend with a centered pseudo-element when the visible element is smaller, and never let hit areas of two interactive elements overlap
 - Multi-card alignment: cards in one row share one height, and a shorter card gets another line of fact, not extra padding. Bottom-align all CTA buttons so height variations between cards don't create a ragged action row. In pricing or comparison cards, align feature list items to a shared Y origin across all columns. In side-by-side panels (testimonials, plans, feature breakdowns), title, description, price, and action button must share baselines across the row. Section top and bottom padding need not be symmetric: optical balance often requires bottom padding 20-25% larger than top. Constrain body paragraph width to approximately 65 characters (ch) to maintain comfortable reading line length.
 - Light-mode app surface hierarchy: adjacent nested surfaces must be visually distinguishable. Minimum: background-color step of at least 4% lightness between sidebar and main area, and between main area and cards; or a shadow of at least `0 1px 3px rgba(0,0,0,0.10)` on elevated cards. A white card on a near-white background with `box-shadow: 0 1px 2px rgba(0,0,0,0.05)` is invisible -- that is not depth, it is noise.
-- Dark-mode surface hierarchy: the page canvas is a near-black solid (e.g. `#08090a`). Elevation is communicated by adding semi-transparent white overlays on top of that canvas: cards at `rgba(255,255,255,0.02)`, elevated surfaces at `0.04`, prominent panels at `0.05`. Borders follow the same logic: `rgba(255,255,255,0.05)` for subtle, `0.08` for standard. Traditional drop shadows (dark on dark) are nearly invisible; luminance stepping through background opacity is the primary depth cue on dark surfaces.
+- Dark-mode surface hierarchy: the page canvas is a near-black solid (e.g. `#08090a`). Elevation is communicated by adding semi-transparent white overlays on top of that canvas: cards at `rgba(255,255,255,0.02)`, elevated surfaces at `0.04`, prominent panels at `0.05`. Borders follow the same logic: `rgba(255,255,255,0.05)` for subtle, `0.08` for standard. Traditional drop shadows (dark on dark) are nearly invisible; luminance stepping through background opacity is the primary depth cue on dark surfaces. Body text on dark stays below full-opacity white (`rgba(255,255,255,0.85)` or `#f0f0f0`).
 - Border radius system: define a named radius scale during direction lock instead of picking values ad-hoc. A minimal scale is 3–4 tiers (e.g. `{4px, 8px, 12px, pill}`); a richer system might run 6–8 tiers. The point is committing to a named set before the first component so that all surfaces speak the same spatial language -- not covering every possible radius value.
-
-### Adding to Existing UI
-
-When extending an existing interface, first spend time understanding its visual vocabulary. Match all of the following before writing the first line of new code:
-- Copywriting tone and reading level (technical? casual? punchy?)
-- Color palette and semantic color roles (which tokens mean "danger", "success", "muted")
-- Hover and click states: scale, color shift, underline, background fill
-- Animation style: duration, easing, whether interactions bounce or are strictly ease-out
-- Shadow and card treatment: which surfaces are elevated, which are flush
-- Layout density and whitespace rhythm
-- Border radius choices and whether buttons are pill, square, or a specific fixed value
-
-If swapping in different content would make the new component look out of place, the vocabulary was not matched closely enough.
 
 ### Responsive & Screen Verification
 - Verify the rendered surface, not a type check or CSS-balance read. Several regressions (early wraps, orphaned separator dots, table overflow) are invisible in source and only show in the render. Screenshot at phone (375px, plus 320px for buttons) and desktop (1280px), in every shipped locale, with long words and localized strings inside buttons, tabs, nav, and compact cards.
-- Line widows: inspect short last lines in the rendered block, including nested inline code. Check container width and imposed breaks before changing copy; tighten repetition only when meaning and qualifications survive. A short last line alone does not justify deleting useful content, shrinking type, or adding a narrower width cap. Apply line budgets to the named component, not every paragraph.
 - Mobile CTA resting state: natural width, left-aligned to the surrounding text edge, height unchanged. Centering reads as floating; full-width `flex: 1` reads heavy; dropping button height to relieve a "too full" feel treats a width problem as a height one.
 - Spacing is a system, not a per-gap value. Run section spacing as one responsive ladder; when a page reads too airy or too tight, scale the whole set by a single factor across all breakpoints rather than tuning one gap. Asymmetry that survives tuning is structural.
 - Long-form and documentation surfaces stay light: a borderless prev/next text pager (not bordered cards), a sidebar active state as a thin rail rather than a filled block, and build-time zero-runtime-JS code highlighting (bake static spans, plain code stays the source) over a shipped highlighter.
-
-## Data Visualization Surfaces
-
-For dashboards, analytics views, chart-heavy interfaces, or number-dense displays, load `references/design-data-viz.md`. It owns dashboard defaults, chart selection, number alignment, and product-benchmark extraction.
 
 ## Reflex Fonts to Reject
 
@@ -212,9 +184,7 @@ These patterns appear in the majority of AI-generated interfaces. Each one has a
 
 ## Reference Material Priority
 
-When source code and a screenshot are both available for a reference UI: read the code. Source files contain exact token values; screenshots require guessing. Reconstruct from what is written, not what is visible.
-
-When only a URL is provided: fetching it returns extracted text only, with no layout information. For visual references ("make it look like X"), ask for a screenshot rather than inferring visual design from stripped HTML.
+When only a URL is provided for a visual reference ("make it look like X"), a text fetch returns stripped content with no layout. Render and screenshot it with a browser tool when one is available; otherwise ask the user for a screenshot rather than inferring visual design from stripped HTML.
 
 ## DESIGN.md Scaffold (Optional, Production UIs)
 
@@ -229,8 +199,6 @@ For a multi-page or production UI, emit a short `DESIGN.md`-style summary before
 7. **Do's and Don'ts** - 5 to 10 guardrails specific to this project, not generic rules
 8. **Responsive Behavior** - breakpoints, how navigation collapses, touch target minimums
 9. **Agent Prompt Guide** - a quick color reference (name: value pairs) + 3 to 5 example component prompts ready to paste into a follow-up request. Prompts must be specific enough to execute without further lookup: every value, every radius, every letter-spacing, every weight inlined. Example standard (values are illustrative, use the project's own tokens): "Create a hero on `{bg-canvas}`, headline at 48px weight 600, line-height 1.00, letter-spacing -0.022em, color `{text-primary}`, CTA at `{accent}` with `{btn-radius}` radius"; that level of specificity, not "hero with primary color and CTA button"
-
-For a single component or quick prototype, skip this. The three-line thesis in SKILL.md is sufficient.
 
 ## Aesthetic Review Checks
 
@@ -255,16 +223,11 @@ These are audit prompts, not automatic implementation scope. Run through them be
 - [ ] **Cookie consent**: if the product's actual tracking and jurisdiction require consent, flag the missing flow and scope it to that requirement.
 - [ ] **Footer Privacy and Terms links**: if the product's legal and distribution requirements call for them, verify they are discoverable without inventing a new footer in an unrelated task.
 
-These are product-readiness questions. A visual-polish request may surface them, but does not authorize building them.
-
 ## App Shell Rules
 
 When building a sidebar + main workspace layout (Slack, Linear, Notion class):
 - Decorative backgrounds default to off
-- Surface hierarchy uses background-color steps and shadow only
-- Activation feedback follows Animation: immediate state changes count; app-shell controls do not all need press scale
 - Button radius is consistent within each component type (pick one: pill, square, or one fixed value, do not mix)
-- Commit to a named radius scale before the first component (see Border radius system above)
 
 ## Options Guide
 

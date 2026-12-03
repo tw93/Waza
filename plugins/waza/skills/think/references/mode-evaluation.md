@@ -1,8 +1,8 @@
 # Evaluation Mode
 
-Activate when the user wants to judge whether something should exist, be kept, exposed, or removed. Typical triggers: "判断一下", "有没有必要", "值不值得", "should we keep this", "is this worth it", "我不想做", "商业前景", "有没有必要继续".
+Activate when the user wants to judge whether something should exist, be kept, exposed, or removed.
 
-State the evaluation target and what kind of judgment is needed (value, risk, or tradeoff). Take a current-state snapshot: what it does, who uses it, what depends on it; grep and read before opining.
+State the evaluation target and what kind of judgment is needed (value, risk, or tradeoff).
 
 Inventory the durable entity delta before a **Keep** or **Pivot** verdict: settings, flags, environment variables, commands, services, tabs, routes, schemas, dependencies, public APIs, and long-lived helpers. Each addition must name its distinct user need, owner, maintenance and rollback cost, and why changing an existing default or affordance cannot achieve the same result. If that case is weak, remove the entity from the proposal; technical feasibility is not necessity.
 
@@ -23,5 +23,3 @@ If verdict is **Pivot**: list specific directions on separate lines, one per lin
 If verdict is **Kill** or major rework: list impact scope (files, dependents, migration cost) before asking for confirmation.
 
 Do not use a build-plan template here. Do not list options. Give one verdict.
-
-Distinction from Lightweight Mode: Lightweight answers "how to fix it" (method). Evaluation answers "should it exist" (value judgment).

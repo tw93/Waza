@@ -1,9 +1,5 @@
 # Waza Skill Resolver
 
-## Shared Output Marker
-
-所有技能都沿用同一个输出约定：首行内联带上 `🥷`，不要单独起段。这个约定写在各自的 `SKILL.md` 里，`scripts/verify_skills.py` 也会校验它。
-
 触发词到技能的路由表。Claude Code 通过每个 SKILL.md 的 `description` 自动匹配，这份文档是给人看的集中索引，也是 `scripts/verify_skills.py` 的校验依据。改 SKILL.md 的适用范围时，同步改这里。
 
 > **Read the skill file before acting.** 两个技能都可能匹配时，两个都读。它们设计成可串联（例：`/think` → 实现 → `/check`）。
@@ -63,10 +59,8 @@
 
 技能边界用于分工，不缩小用户已授权的任务。单项请求不自动扩大；同一请求明确包含多个技能的工作时，按对应技能或现有能力继续完成，共用完成清单，不在内部交接点再次索要授权。提交、发布等动作仍需其对应授权。
 
-- `/think` 出方案 → **用户说"实现"** → 实施 → **用户说"/check"** → `/check` 把关
-- `/think` 出可执行计划 → **用户说"Implement the plan / 可以干 / 直接改"** → 按计划实施，不重新争论方向
+- `/think` 出方案 → **用户说"实现 / Implement the plan / 可以干 / 直接改"** → 按计划实施，不重新争论方向 → **用户说"/check"** → `/check` 把关
 - `/hunt` 修复 issue → **用户说"发布 / push / 关闭 issue"** → `/check` 做发布前检查和收尾
 - `/read` 取回多篇 URL → **用户说"/learn"** → `/learn` 综合成文；如果同一回合已经明确要求总结或分析，`/read` fetch 后直接满足该请求
 - `/learn` 出初稿 → **用户说"/write"** → `/write` 去 AI 味
 - `/hunt` 定位根因 → **用户说"修"** → 修完 → **用户说"/check"** → `/check` 确认没副作用
-- `/health` 发现 skill 配置问题 → **用户说"修"** → 修完 → **用户说"/health"** → 再跑一次 `/health`

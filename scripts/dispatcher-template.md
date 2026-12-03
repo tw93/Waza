@@ -30,7 +30,9 @@ If the message could match multiple skills, use these disambiguation rules:
 6. Screenshot taste vs. screenshot regression: visual taste complaint -> `/ui`; broken render/state/generated output or used-to-work evidence -> `/hunt`.
 7. From scratch vs. editing: new long-form output -> `/learn`; existing draft to polish -> `/write`.
 8. "Judge this" + error -> `/hunt`; "judge this" + should we keep it -> `/think`.
-9. Still ambiguous: read both skills' "Not for" sections; use exclusion. If still unclear, ask the user.
+9. Quality vs. debugging: an existing reviewable diff to improve with no error -> `/check`; a concrete error or regression -> `/hunt`.
+10. Request bundle vs. issue queue: both have a Triage Mode. A batch of not-yet-implemented asks or screenshots to accept or reject -> `/think` Triage Mode; existing repository issues or PRs to handle, reply to, or close -> `/check` Triage Mode.
+11. Still ambiguous: read both skills' "Not for" sections; use exclusion. If still unclear, ask the user.
 
 ## Path Resolution
 

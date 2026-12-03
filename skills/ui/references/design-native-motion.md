@@ -20,7 +20,6 @@ Interruptibility inverts between the two. On the web you reach for transitions o
 
 ## Where native surfaces actually break
 
-- **Press is unacknowledged.** Hover cannot confirm activation. An immediate selected, open, or loading state can; inspect the result before adding a press effect. A hover/press count mismatch alone proves no defect, and instant or high-frequency controls need no extra movement.
 - **The reflex curve is symmetric.** `.easeInOut` is what gets typed when no decision was made. It is correct for something moving or morphing in place and wrong for anything entering, exiting, or responding to input, which is most of an app.
 - **Reduced motion deletes the signal.** Disable the movement or scale itself, not only its interpolation; a transform with no animation still jumps. A pulsing or sliding progress indicator that simply freezes reads as a hang. Keep a still form of the same signal (a determinate step, a text state) instead of removing it.
 - **Literals outlive the token layer.** Named motion constants get added, then new views keep typing `0.18` inline because it is one character shorter than reaching for the token. Grep for raw curve constructors outside the token file; the count going up is the drift signal. The point is not tidiness, it is that retuning the app's feel should be one edit rather than a survey.

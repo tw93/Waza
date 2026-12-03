@@ -54,13 +54,12 @@ Every tier emits a structured stderr line: `[fetch] tier=<name> status=<ok|fail>
 
 **Default: display only.** Do not create a file; use the output form requested by the user, with a summary for plain reading.
 
-**Save to the user-specified directory, or to a session temp directory when no directory was specified**, with YAML frontmatter when any of these are true:
+**Save to the directory named by the user or by `/learn`, or to a session temp directory when none was named**, with YAML frontmatter when any of these are true:
 - User explicitly asks: "save", "download", "保存", "下载", "keep this"
 - Called from within `/learn` (Phase 1 expects a file path to organize)
 - User says "save" or "保存" after seeing the output (use conversation content, do not re-fetch)
 
 When saving:
-- Prefer the directory named by the user or by `/learn`. If none is provided, create a per-session temp directory and report its full path.
 - If the file already exists, append `-1`, `-2`, etc. Never overwrite without confirmation.
 - Tell the user the saved path.
 
@@ -88,7 +87,7 @@ Activate when: "extract content", "reformat this document", or the user hands ov
 | Fetched a paywalled article and returned a login page as Markdown | If the fetched content is a login, paywall, or consent shell rather than the article body, stop and warn the user. Do not save the shell. |
 | Empty page, or every method failed | Stop and tell the user what was tried and what failed, then suggest a browser or an alternative source. Do not fabricate content or silently return empty or partial results. |
 | Network failures | Prepend local proxy env vars if available and retry once. |
-| Long content | Preview with `head -n 200` first; mention truncation when reporting the save. |
+| Long content | Mention truncation when reporting the save. |
 | Local fallback tools returned JSON | Extract the Markdown-bearing field. Raw JSON is not a valid final output for `/read`. |
 
 ## Output

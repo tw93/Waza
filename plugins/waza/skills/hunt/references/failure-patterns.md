@@ -38,15 +38,6 @@ Checks:
 - Verify cold launch, warm launch, deep link/file open, and retry paths when applicable.
 - Prefer explicit durable state over transient flags when the guard must survive relaunch.
 
-## Atomic Temp Filename
-
-Signals: concurrent runs collide, cleanup removes the wrong file, or a partially written output is observed.
-
-Checks:
-- Use unique temp directories or atomic rename.
-- Keep cleanup scoped to files created by the current run.
-- Test two concurrent or back-to-back runs when the tool supports it.
-
 ## Path, Cwd, Or Symlink Escape
 
 Signals: an operation intended for one root touches a sibling directory, follows a symlink unexpectedly, or behaves differently from another working directory.
@@ -92,23 +83,15 @@ Checks:
 - Test with output larger than a typical pipe buffer, not only tiny fixtures.
 - Preserve stderr tails or structured error output for diagnostics without holding the whole stream in memory.
 
-## Signal Or Partial-Failure Mapping
+## Signal, Partial-Failure, Or Temp Collision
 
-Signals: cancel, timeout, SIGINT, or SIGTERM is reported as success or as a normal business failure; temp files, locks, or operation logs make retries look complete.
+Signals: cancel, timeout, SIGINT, or SIGTERM is reported as success or as a normal business failure; temp files, locks, or operation logs make retries look complete; concurrent runs collide, cleanup removes the wrong file, or a partially written output is observed.
 
 Checks:
 - Classify interrupted execution separately from success and expected validation failures.
+- Use unique temp directories or atomic rename, and scope cleanup to files the current run created.
 - Assert temp cleanup, lock release, and operation-log state after interruption.
-- Test retry and idempotency after a partial write.
-
-## CLI Stream Contract Regression
-
-Signals: automation breaks after human logs, progress output, JSON shape, stdout/stderr routing, or exit-code behavior changes.
-
-Checks:
-- Assert exit code, stdout, and stderr separately in CLI tests.
-- Keep human diagnostics off stdout for machine-readable modes.
-- Snapshot or parse JSON/schema output and include non-interactive coverage.
+- Test retry and idempotency after a partial write, and two concurrent or back-to-back runs when the tool supports it.
 
 ## Snapshot Rebuild Drops Carried Field
 

@@ -11,7 +11,7 @@ Prefix your first line with 🥷 inline, not as its own paragraph.
 
 Turn a rough idea into an approved plan. No code, no scaffolding, no pseudo-code until the user approves.
 
-Give opinions directly. Take a position and state what evidence would change it. Avoid "That's interesting," "There are many ways to think about this," "You might want to consider."
+Give opinions directly. Take a position and state what evidence would change it.
 
 ## Outcome Contract
 
@@ -32,7 +32,7 @@ Before outputting any plan, read the project guide index (`AGENTS.md` or `CLAUDE
 
 Activate when the user asks for a plan for a defined problem and the only open question is "how to fix it." An explicit repair request follows `/hunt`; file count alone does not create another planning approval.
 
-Give one recommended fix in 2-3 sentences: what changes, where (file:line if known), and why. Name the brute-force version in one line first; default to it unless the user wants elegance. List involved files, flag explicitly if more than 8. State one risk. Wait for approval before implementing.
+Give one recommended fix in 2-3 sentences: what changes, where (file:line if known), and why. List involved files and state one risk; the Simplicity Gate's minimal path and the 8-file check below apply here too. Wait for approval before implementing.
 
 Upgrade to full mode if you find 3 or more genuinely different approaches with meaningful tradeoffs.
 
@@ -46,7 +46,6 @@ For a bundle of independently accepted or rejected asks or screenshots, includin
 
 ## Before Reading Any Code
 
-- If the project tracks prior decisions (ADRs, design docs, issue threads), skim the ones matching the problem before proposing.
 - If the plan involves a default value, env var, or config field, open the project's actual config file (e.g. `app.config.json`, `tauri.conf.json`, `package.json`, `.env`) and lift the live value. Never quote a default from memory or docs.
 
 ## Check for Official Solutions First
@@ -60,8 +59,6 @@ For a hard problem, or one already tuned several times that still feels off, stu
 Give one recommended approach with rationale. Include effort, risk, and what existing code it builds on. Mention one alternative only when a concrete tradeoff could reasonably change the user's choice. Always include one minimal option.
 
 Anything that asks a person to install or configure something (hook, MCP server, editor plugin, config key, pricing tier, per-day limit) is a setup cost paid by every user. Default to the zero-setup form: a built-in command plus a skill, a fixed sensible default, a doc line. Offer the setup-requiring form only after naming why the zero-setup one cannot do the job.
-
-A plan to distill one project's lessons into reusable skills or shared rules splits into **promote** (reusable workflow constraints only) and **do not promote** (project-specific commands, paths, release checklists, safety boundaries, private local context), unless the user asks to update that project itself.
 
 For the recommendation, identify the most fragile assumption (premise collapse) and state it explicitly: "This plan assumes X. If X does not hold, Y happens." If the assumption is load-bearing and fragile, deform the design to survive its failure.
 
@@ -77,14 +74,10 @@ For the recommendation, identify the most fragile assumption (premise collapse) 
 
 If an attack holds, deform the design to survive it. If it shatters the approach entirely, discard it and tell the user why. Do not present a plan that failed an attack without disclosing the failure.
 
-Get approval before proceeding.
-
 ## Validate Before Handing Off
 
 - More than 8 files or 1 new service? Acknowledge it explicitly.
 - More than 3 components exchanging data? Draw an ASCII diagram. Look for cycles.
-- Every meaningful test path listed: happy path, errors, edge cases.
-- Can this be rolled back without touching data?
 - Every API key, token, and third-party account the plan requires listed with one-line explanations. No credential requests mid-implementation.
 - Verify required tool availability and external reachability with read-only checks where possible. Do not launch unverified applications, install tools, or mutate state to validate a plan. Record unavailable access as an implementation prerequisite; do not present it as verified.
 
@@ -103,14 +96,12 @@ If the gate fails, shrink the plan or switch to the minimal option before asking
 
 ## Implementation Handoff
 
-A finished plan must be executable by another engineer or agent without re-deciding the direction. Include:
+A finished plan must be executable by another engineer or agent without re-deciding the direction. On top of the Output summary, include:
 
-- Scope and non-scope.
-- The chosen approach and the one rejected alternative, if the tradeoff was close.
 - Public API, schema, command, config, or file-interface changes, if any.
-- Verification commands and manual acceptance checks.
+- Verification commands and manual acceptance checks covering the happy path, errors, and edge cases.
 - Release, publish, migration, or issue/PR follow-through steps, if the task naturally continues there.
-- Rollback or failure handling for any step that can leave external state changed.
+- Rollback or failure handling for any step that can leave external state changed, including whether rollback has to touch data.
 
 When the user asks to export a handoff, or when the environment prevents further execution, make the handoff execution-ready instead of explaining the limitation. Include file targets, key constants or selectors, exact commands, runtime or visual checklist, and risk boundaries. If the work depends on a screenshot or artifact, name the artifact and the pass/fail delta.
 
@@ -135,8 +126,8 @@ When the user says "Implement the plan", "just do it", "可以干", "直接改",
 **Approved design summary:**
 - **Building**: what this is (1 paragraph)
 - **Not building**: explicit out-of-scope list
-- **Approach**: chosen option with rationale
+- **Approach**: chosen option with rationale, plus the one rejected alternative when the tradeoff was close
 - **Key decisions**: 3-5 with reasoning
 - **Unknowns**: only items that are explicitly deferred with a stated reason and a clear owner. Not vague gaps. If an unknown blocks a decision, loop back before approval.
 
-If the user only approves the design, end with the plan. If implementation is requested, follow Implementation Handoff instead of asking them to repeat the request.
+If the user only approves the design, end with the plan.

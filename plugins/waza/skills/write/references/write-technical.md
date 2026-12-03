@@ -2,11 +2,11 @@
 
 Use for passages where a reader must perform an action or distinguish system states: installation steps, operating instructions, error text, tool descriptions, and wording-only edits to agent instructions. In a mixed README or article, apply this reference only to those passages. Keep the language reference and the author's voice elsewhere.
 
-The target is one recoverable meaning, not the shortest sentence. The Core Stance and Hard Rules in `SKILL.md` still apply. A clear instruction needs no rewrite. Reviewing or rewriting an instruction never authorizes executing it, changing tool behavior, or redesigning a prompt's authority and workflow.
+The target is one recoverable meaning, not the shortest sentence. A clear instruction needs no rewrite. Reviewing or rewriting an instruction never authorizes executing it, changing tool behavior, or redesigning a prompt's authority and workflow.
 
 ## Ambiguity Catalog
 
-Use the rows that explain a real misreading. These are semantic checks, not word bans or a checklist to apply to every sentence.
+Use the rows that explain a real misreading.
 
 | Smell | Decision boundary | Example |
 |---|---|---|
@@ -29,7 +29,7 @@ Terminology consistency is scoped to the document and its product model, not a g
 
 Compare the edited passage with its source at the decisions a reader can make: who acts on what, under which conditions, in which order, with which permission or obligation, and with what stated result. Preserve values, units, ranges, exceptions, uncertainty, and literal interface strings wherever present. If either version allows an action or interpretation that the other excludes, resolve the difference before delivery. Do not add missing facts merely to fill these categories: "supports multiple providers" does not imply "keeps all data on your device", and a warning is not an unstated recovery procedure.
 
-Punctuation and pattern checks cover only their implemented syntax; a clean result does not establish meaning preservation. A synonym match or long sentence is a reason to read the context, not an editing command. When evaluating this mode, pair a flawed passage with a nearby correct one under the same request and runtime, then inspect the actual output for both corrected ambiguity and forbidden changes. Include no-edit cases such as "Select Sign in", distinct actions with similar verbs, a clear long sentence, and the author's own finished draft. Evaluate permissions and failure branches using concrete situations, including an allowed action that does not succeed; keyword retention alone cannot prove that those situations still produce the same instructions.
+Punctuation and pattern checks cover only their implemented syntax; a clean result does not establish meaning preservation. A synonym match or long sentence is a reason to read the context, not an editing command.
 
 For an unresolved ambiguity, a review names the competing readings; a rewrite asks a focused question or preserves and flags the affected phrase. Do not silently choose the interpretation that makes the text easiest to edit. Follow `SKILL.md` for the requested output shape and author-draft change lists; do not append a rule score or compliance report by default.
 
