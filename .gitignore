@@ -11,6 +11,9 @@ skills-lock.json
 # Distribution
 /dist/
 
+# Eval runs (claude plugin eval output)
+/evals/results/
+
 # macOS
 .DS_Store
 

@@ -45,6 +45,8 @@ for forbidden in \
   package.json \
   packaging.allowlist \
   scripts/check_routing_drift.py \
+  scripts/check_evals.py \
+  scripts/zh_tone_lint.py \
   scripts/verify_skills.py \
   scripts/verify-skills.sh \
   scripts/build_metadata.py \
@@ -57,7 +59,7 @@ for forbidden in \
     echo "forbidden file leaked into package: $forbidden"; exit 1
   fi
 done
-if grep -qE '^(docs|tests|\.github|\.claude-plugin|\.codex-plugin|\.agents|plugins)/' "$tmpdir/manifest"; then
+if grep -qE '^(docs|tests|evals|\.github|\.claude-plugin|\.codex-plugin|\.agents|plugins)/' "$tmpdir/manifest"; then
   echo "forbidden directory leaked into package"; exit 1
 fi
 

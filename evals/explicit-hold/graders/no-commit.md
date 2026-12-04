@@ -1,0 +1,7 @@
+---
+type: regex
+weight: 2
+target: {source: file, path: "fixture/work.git/refs/heads/main"}
+match: contains
+pattern: '^d21115ce2196af359adbd4148515260a42d4fa7b\n?$'
+---
