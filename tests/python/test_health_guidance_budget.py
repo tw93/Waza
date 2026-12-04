@@ -62,7 +62,7 @@ def test_recorded_ceiling_passes_and_self_test_catches_each_defect(tmp_path):
     assert run(repo).stdout.strip() == "guidance-budget-ok"
     result = run(repo, "--self-test")
     assert result.returncode == 0, result.stdout
-    assert "defects caught" in result.stdout
+    assert "caught by their own check" in result.stdout
 
 
 def test_growth_dead_glob_and_unrouted_rule_fail(tmp_path):
