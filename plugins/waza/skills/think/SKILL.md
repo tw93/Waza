@@ -56,6 +56,8 @@ For a hard problem, or one already tuned several times that still feels off, stu
 
 ## Propose Approaches
 
+**Intent check (full mode):** open with 2-3 lines restating the problem, target outcome, and explicit non-goals in your own words (plus 2-4 standard domain terms with plain one-phrase meanings when the topic is outside the user's usual stack) so a misaligned premise surfaces before the plan unfolds.
+
 Give one recommended approach with rationale. Include effort, risk, and what existing code it builds on. Mention one alternative only when a concrete tradeoff could reasonably change the user's choice. Always include one minimal option.
 
 Anything that asks a person to install or configure something (hook, MCP server, editor plugin, config key, pricing tier, per-day limit) is a setup cost paid by every user. Default to the zero-setup form: a built-in command plus a skill, a fixed sensible default, a doc line. Offer the setup-requiring form only after naming why the zero-setup one cannot do the job.

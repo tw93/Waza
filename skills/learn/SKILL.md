@@ -48,6 +48,8 @@ Additional requirements on top of standard Deep Research:
 
 ## Phase 1: Collect
 
+**Intent and vocabulary check (unfamiliar domains):** before fetching 10-20 sources, restate the research question and deliverable in your own words and list 3-5 canonical domain terms with one-phrase explanations so the user can correct the scope before collection begins.
+
 Gather primary sources only: papers that introduced key ideas, official lab/product blogs, posts from builders, canonical "build it from scratch" repositories. Not summaries. Not explainers.
 
 Three ordered steps per source -- no shortcuts, no merging:
