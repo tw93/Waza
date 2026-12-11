@@ -16,6 +16,7 @@ from skill_checks import (
     check_description_conformance,
     check_markdown_links,
     check_no_automatic_update_checks,
+    check_no_fenced_output_templates,
     check_outcome_contract,
     check_portable_skill_surface,
     check_trigger_overlap,
@@ -548,3 +549,33 @@ def test_portable_skill_surface_warns_on_project_rituals(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "warn: project-specific names or platform products" in out
     assert "ok: portable skill surface" in out
+
+
+# ---- check_no_fenced_output_templates -------------------------------------
+
+
+def test_no_fenced_output_templates_allows_tagged_code(tmp_path, capsys):
+    skill = tmp_path / "skills" / "hunt" / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("# Hunt\n\n```bash\ngit status\n```\n")
+
+    check_no_fenced_output_templates(tmp_path, [skill])
+    assert "ok: no fenced plain-text templates (1 skills)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fence_lang", ["", "text", "plain"])
+def test_no_fenced_output_templates_rejects_plain_fence_in_skill_and_mode(
+    tmp_path, capsys, fence_lang
+):
+    skill = tmp_path / "skills" / "hunt" / "SKILL.md"
+    refs = skill.parent / "references"
+    refs.mkdir(parents=True)
+    skill.write_text("# Hunt\n\n```bash\necho ok\n```\n")
+    mode = refs / "mode-audit.md"
+    mode.write_text(f"# Audit\n\n```{fence_lang}\nRoot cause: foo\n```\n")
+
+    with pytest.raises(SystemExit):
+        check_no_fenced_output_templates(tmp_path, [skill])
+    err = capsys.readouterr().err
+    assert "FENCED PLAIN-TEXT TEMPLATE" in err
+    assert "skills/hunt/references/mode-audit.md:3" in err

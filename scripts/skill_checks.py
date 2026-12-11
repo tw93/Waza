@@ -42,6 +42,7 @@ from checks_content import (  # noqa: F401
     check_markdown_links,
     check_table_pipes,
     check_no_root_skill,
+    check_no_fenced_output_templates,
     BARE_INVOCATION_RE,
     check_portable_invocations,
     check_anti_patterns_contract,

@@ -56,7 +56,7 @@ If the issue is purely subjective UI taste, route to `/ui`. If it is rendering, 
 
 Activate after fixing a root-cause pattern, before declaring the bug done; also when the user says "举一反三", "举一反三深入看看", or "其他地方有没有同样问题". The same shape often hides in N other places; one local fix that ignores the blast leaves N - 1 bugs in the tree.
 
-Extract the pattern signature (the specific function, regex, API call, CSS selector, lock acquisition, validation skip, or input boundary that produced the bug) and `grep -rn` it across the repo; for class-of-bug patterns ("any handler missing the lock"), grep the surrounding shape, not just the literal text. For every match, answer in writing: same bug / safe to leave (why) / unsure (ask the user). Do not silently skip a match, and do not claim "fixed" until the blast report is in the Output block. Unrelated bugs the sweep surfaces get listed, not fixed in this PR, unless the user agrees.
+Extract the pattern signature (the specific function, regex, API call, CSS selector, lock acquisition, validation skip, or input boundary that produced the bug) and `grep -rn` it across the repo; for class-of-bug patterns ("any handler missing the lock"), grep the surrounding shape, not just the literal text. For every match, answer in writing: same bug / safe to leave (why) / unsure (ask the user). Do not silently skip a match, and do not claim "fixed" until the blast report is in the output. Unrelated bugs the sweep surfaces get listed, not fixed in this PR, unless the user agrees.
 
 ## Confirm or Discard
 
@@ -114,20 +114,15 @@ Load before forming a hypothesis or changing code:
 
 ## Output
 
+Write the wrap-up as normal prose or short bullets in the user's language, not a fenced code block or fixed English key-value receipt. Fold each required fact into the reply once instead of summarizing the fix twice.
+
 ### Success Format
 
-Open the wrap-up with one plain line stating the outcome and whether the changes are committed; the block below supports that line, it does not replace it.
+Open with one plain line giving the outcome (**resolved**, **resolved with caveats**, or **blocked**, plus whether changes are committed), then cover:
 
-```
-Root cause:        [what was wrong, file:line]
-Fix:               [what changed, file:line]
-Sibling sweep:     [N same-shape sites checked, N fixed / none found / not run, why]
-Confirmed:         [evidence or test that proves the fix]
-Tests:             [pass/fail count, regression test location]
-Regression guard:  [test file:line] or [none, reason]
-```
-
-Status: **resolved**, **resolved with caveats** (state them), or **blocked** (state what is unknown).
+- **Root cause and fix**: what was wrong and what changed, with `file:line`.
+- **Verification**: the probe, build, or test run that proves the fix (pass/fail count and regression test location when applicable).
+- **Sibling sweep and caveats**: same-shape sites checked or fixed when a pattern fix ran, plus any remaining caveats or why a regression guard was not added.
 
 **Regression guard rule**: for any bug that recurred or was previously "fixed", the fix is not done until:
 1. A regression test in the project's suite fails on the unfixed code and passes on the fixed code.

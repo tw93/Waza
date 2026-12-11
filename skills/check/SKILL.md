@@ -154,7 +154,7 @@ Every finding needs the exact file:line, the specific input or state that trigge
 
 ## Knowledge Sync
 
-If the diff introduces an invariant the project docs do not hold yet (a safety gate, a UI constraint, a release step, a cross-file sync requirement), it belongs in the narrowest tracked guidance every intended runtime reads, usually AGENTS.md. A review report or scorecard in the diff is evidence, not a durable doc: extract its stable rule instead of committing the snapshot. Apply a clear doc update as `safe_auto` or flag it as `doc debt`; with nothing new, sign-off says `doc debt: none`.
+If the diff introduces an invariant the project docs do not hold yet (a safety gate, a UI constraint, a release step, a cross-file sync requirement), it belongs in the narrowest tracked guidance every intended runtime reads, usually AGENTS.md. A review report or scorecard in the diff is evidence, not a durable doc: extract its stable rule instead of committing the snapshot. Apply a clear doc update as `safe_auto` or flag it as doc debt in the sign-off.
 
 ## Specialist Review (Standard and Deep only)
 
@@ -196,26 +196,14 @@ In a dirty or multi-agent checkout, a passing local build or test run is not pro
 
 ## Sign-off
 
-Open the final message with the `status` line as plain prose before any table or detail: exactly where the work stands now, with the hash, tag, or blocker; for a ship or release decision, an explicit go / no-go. A verdict buried under verification tables reads as unfinished; the tables support the verdict, they do not replace it.
+Write the sign-off as plain prose or compact bullets in the user's language, not a fenced code block or fixed English key-value receipt. Open with the current status (committed/pushed hash, tag, go/no-go decision, or blocker) before any table or detail; fold each fact into the reply once and omit items that do not apply instead of printing empty rows.
 
-```
-status:           [committed and pushed as <hash> / staged, not committed / released vX.Y.Z / blocked on <what>]
-files changed:    N (+X -Y)
-scope:            on target / drift: [what] / removable: [what]
-user-visible delta: none / [entry, UI, copy, behavior added, removed, or changed]
-review depth:     quick / standard / deep
-risk tier:        [tier]: [gates], human review done / pending (only when a tier applies)
-hard stops:       N found, N fixed, N deferred
-sibling sweep:    N same-shape sites checked, N fixed / none found / not applicable
-specialists:      [security, architecture] or none
-new tests:        N
-public actions:   replied #N, closed #N, reactions done / none pending
-doc debt:         none / AGENTS.md needs X / rules need Y
-verification:     [command] -> pass / fail
-```
+Cover the items that apply:
 
-`public actions` lists every outward-facing step the task implied (issue replies, closures, release reactions) with its done or pending state; an external action the user has to ask about was not finished.
+- **Scope and diff**: files changed (`N (+X -Y)`), scope verdict (`on target` / drift / removable items, backed by the frozen baseline and current inventory), review depth (`quick` / `standard` / `deep`), and any user-visible delta or risk tier with human-review status.
+- **Findings and checks**: hard stops (found / fixed / deferred), sibling sweep when a pattern fix ran, specialists invoked, new tests, and verification commands with pass/fail results.
+- **Follow-through**: outward-facing actions implied by the task (issue replies, closures, release reactions) with done or pending state (an external action the user has to ask about was not finished), plus doc debt when new invariants belong in tracked guidance.
 
-For a whole-scope or post-fix verdict, `scope` is backed by the frozen baseline and current inventory, not by the last patch viewed. For a ship action, the status line is incomplete until every currently authorized ledger item is `done`, `not applicable`, or `blocked` with evidence.
+For a ship action, the status line is incomplete until every currently authorized ledger item is `done`, `not applicable`, or `blocked` with evidence.
 
 A turn that wrote files ends with the actual output of `git status --short --branch` and, when it pushed, the `status,conclusion` of the CI run for that sha; if either command was not run, the first line says which.

@@ -20,8 +20,4 @@ Before final conclusions in a live queue, refresh the issue/PR list once more an
 
 Keep PRs with unresolved evidence in a pending state. Once the evidence supports a final decision, name one of three dispositions in the analysis output: merge as written, push fixes onto the contributor's branch then merge, or close as not planned. "Not mergeable as written" without naming the fix-on-their-branch option is an incomplete triage, and it is the most common one to skip because the patch's flaws are the most visible thing about it. If the PR direction is accepted but the patch needs changes, prefer pushing the maintainer's fixes to the contributor's PR branch and then merging the PR. Check `maintainerCanModify` first, then confirm the push remote, target branch, and current HEAD immediately before pushing so you do not overwrite contributor work or push maintainer fixes to the wrong repository. If branch edits are not allowed, ask the contributor to enable maintainer edits or push the needed revision; only fall back to a separate maintainer commit when timing or release safety requires it, and say so in the PR. Close without merging only when the direction is rejected, unsafe, no longer needed, or explicitly not part of the project's scope. Do not silently absorb an accepted PR into `main` and close it.
 
-**Sign-off line (append to standard sign-off):**
-```
-triage:           N reviewed, N closed, N deferred
-repositories:     N in scope; per repository and total: N fixed, N already done, N not planned, N pending
-```
+**Triage sign-off (include in the sign-off):** counts reviewed, closed, and deferred; for multi-repo runs, repositories in scope plus per-repo and total counts (fixed, already done, not planned, pending).

@@ -28,28 +28,12 @@ Loaded from `check` Mode Picker when the request is a project-wide quality score
 
 A WARN that the project has explicitly justified (in its own docs or a comment) is not a finding; cite the justification and skip. Do not mechanically convert WARN to CRIT. A block with `status: N/A` means the surface does not exist (e.g. no packaging script); treat as silence, not as a positive signal.
 
-**Output template (terminal)**
+**Output shape (terminal)**
 
-```
-Project: <name>
-Overall: X.X / 10
+Write in the user's language as normal Markdown (not a fenced code block):
 
-Architecture: X / 10 -- one-line summary
-Code Quality: X / 10 -- one-line summary
-Engineering:  X / 10 -- one-line summary
-Perf & Risk:  X / 10 -- one-line summary
-
-Findings
-[CRIT] <file:line> -- <issue>
-       why: <reason grounded in signal or read>
-       fix: <concrete action>
-[STRUCT] ...
-[INCR] ...
-
-Top 3 highest-leverage moves
-1. ...
-2. ...
-3. ...
-```
+- **Header**: project name and overall score (`X.X / 10`), followed by the four axis scores (Architecture, Code Quality, Engineering, Perf & Risk) with a one-line summary each.
+- **Findings**: prefixed by severity (`CRIT`, `STRUCT`, `INCR`), each with `<file:line>`, the concrete issue, why (grounded in signal or direct read), and a concrete fix.
+- **Top 3 highest-leverage moves**: numbered 1-3.
 
 Stop after the report unless the user asks for follow-up implementation.

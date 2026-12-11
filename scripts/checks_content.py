@@ -571,6 +571,41 @@ def check_attribution_leak(root: Path):
     print("ok: no attribution leak")
 
 
+def check_no_fenced_output_templates(root: Path, skill_files: list[Path]):
+    """Reject untagged/plain fenced blocks in SKILL.md and mode references.
+
+    An untagged fenced template (such as a space-padded English key-value block)
+    causes models to emit a literal monospace English receipt in chat regardless
+    of the user's language. Describe output fields in prose/bullets instead, and
+    tag executable code blocks with their language (bash, powershell, etc.).
+    """
+    plain_langs = {"", "text", "txt", "plain", "plaintext"}
+    offenders: list[str] = []
+    for skill_md in skill_files:
+        scan = [skill_md, *sorted((skill_md.parent / "references").glob("mode-*.md"))]
+        for path in scan:
+            in_fence = False
+            for lineno, line in enumerate(path.read_text().splitlines(), start=1):
+                stripped = line.lstrip()
+                if stripped.startswith("```"):
+                    if not in_fence:
+                        in_fence = True
+                        info = stripped[3:].strip().split()
+                        lang = info[0].lower() if info else ""
+                        if lang in plain_langs:
+                            offenders.append(f"{path.relative_to(root)}:{lineno}")
+                    else:
+                        in_fence = False
+    if offenders:
+        fail(
+            "FENCED PLAIN-TEXT TEMPLATE IN SKILL OR MODE DOC:\n  "
+            + "\n  ".join(offenders)
+            + "\n  Describe chat output fields in natural Markdown bullets/prose in the user's "
+            "language instead of a fenced template, and tag executable snippets with a language."
+        )
+    print(f"ok: no fenced plain-text templates ({len(skill_files)} skills)")
+
+
 def check_trigger_overlap(skill_keywords: dict[str, set[str]]):
     """Pairwise Jaccard >= 0.5 means more than half the combined keywords are shared."""
     names = sorted(skill_keywords)

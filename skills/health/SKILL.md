@@ -156,13 +156,7 @@ Before reporting a deep audit as complete, wait for every launched inspector and
 
 ### Finding format
 
-```
-- [severity] <symptom> ({file}:{line} if known)
-  Why: <one-line reason>
-  Action: <exact command or edit to fix>
-```
-
-`Action:` must be copy-pasteable. Never write "investigate X" or "consider Y". If the fix is unknown, name the diagnostic command.
+Write each finding as a normal Markdown bullet in the user's language (not inside a fenced code block): `[severity] <symptom> (<file>:<line> if known)`, followed by a one-line reason and a copy-pasteable fix command or edit. Never write "investigate X" or "consider Y"; if the fix is unknown, name the diagnostic command.
 
 A finding refuted in the same breath (a TODO count that turns out to be vendored code or false positives) is not a finding; drop it or fold it into the passing table.
 
