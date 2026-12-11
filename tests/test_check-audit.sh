@@ -47,6 +47,10 @@ YAML
 echo "print('hi')" > "$clean/src/main.py"
 echo "def test_one(): pass" > "$clean/tests/test_main.py"
 echo "# project" > "$clean/AGENTS.md"
+cat > "$clean/README.md" <<'MD'
+# Clean
+<img src="https://raw.githubusercontent.com/u/r/main/assets/logo.svg" />
+MD
 
 clean_out="$clean/audit.out"
 python3 "$AUDIT" --root "$clean" > "$clean_out"

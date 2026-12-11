@@ -1233,3 +1233,13 @@ def test_project_path_rule_matching_no_file_is_reported(tmp_path: Path):
     assert "project:live.md" not in output.split("never load:", 1)[1].splitlines()[0]
     assert "global:other-project.md" not in output.split("never load:", 1)[1].splitlines()[0]
     assert "path_context_status: WARN" in output
+
+
+def test_skill_root_count_skips_trash_directories(tmp_path: Path):
+    project, home = tmp_path / "project", tmp_path / "home"
+    project.mkdir()
+    skill_root = home / ".pi" / "agent" / "skills"
+    write_skill(skill_root / "live" / "SKILL.md", "live")
+    write_skill(skill_root / ".trash" / "123" / "deleted" / "SKILL.md", "deleted")
+    output = run_context(project, home)
+    assert "global_pi_skill_roots: 1" in output

@@ -11,7 +11,7 @@ elif [ -f package.json ] && grep -q '"test"' package.json; then
   npm test
 elif [ -f Makefile ] && grep -q '^test:' Makefile; then
   make test
-elif [ -f pytest.ini ] || [ -f pyproject.toml ] || find . -maxdepth 2 -name "test_*.py" | grep -q .; then
+elif [ -f pytest.ini ] || [ -f pyproject.toml ] || grep -q . < <(find . -maxdepth 2 -name "test_*.py"); then
   pytest
 else
   echo "(no test command detected - ask the user for the verification command)"

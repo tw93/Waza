@@ -233,6 +233,9 @@ def string_list(value: object) -> list[str]:
     return []
 
 
+SKILL_DISCOVERY_SKIP_DIRS = {".trash", ".git", "node_modules", "__pycache__"}
+
+
 def skill_root_count(path: Path, include_root_md: bool) -> int:
     directory = resolve_audit_dir(path)
     if directory is None:
@@ -240,7 +243,8 @@ def skill_root_count(path: Path, include_root_md: bool) -> int:
     count = sum(
         1
         for candidate in directory.rglob("SKILL.md")
-        if resolve_audit_file(candidate) is not None
+        if not any(part in SKILL_DISCOVERY_SKIP_DIRS for part in candidate.relative_to(directory).parts)
+        and resolve_audit_file(candidate) is not None
     )
     if include_root_md:
         count += sum(

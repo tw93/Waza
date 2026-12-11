@@ -123,7 +123,7 @@ path_has_controls() {
   case "$1" in
     *$'\n'*|*$'\r'*) return 0 ;;
   esac
-  printf '%s' "$1" | LC_ALL=C grep -q '[[:cntrl:]]'
+  LC_ALL=C grep -q '[[:cntrl:]]' <<< "$1"
 }
 
 if path_has_controls "$P" || path_has_controls "$HOME" || path_has_controls "$SCRIPT_DIR"; then
@@ -550,7 +550,7 @@ list_skill_files() {
     path_has_controls "$file" && continue
     printf '%s\n' "$file"
   done < <(find "$dir" -maxdepth 4 \
-    \( -type d \( -iname 'secrets' -o -iname '.env' -o -iname '.env.*' -o -iname '*credential*' \) -prune \) \
+    \( -type d \( -name '.trash' -o -name '.git' -o -name 'node_modules' -o -name '__pycache__' -o -iname 'secrets' -o -iname '.env' -o -iname '.env.*' -o -iname '*credential*' \) -prune \) \
     -o -name "SKILL.md" -print0 2>/dev/null || true)
   while IFS= read -r -d '' link; do
     [ -n "$link" ] || continue
@@ -808,7 +808,7 @@ print_mcp_access_denials() {
     canonical=$(canonical_health_file "$file" || true)
     [ -n "$canonical" ] || continue
     path_is_within "$canonical" "$CONVO_DIR" || continue
-    chunk=$(head -c 1048576 "$canonical" | grep -Em 2 'Access denied - path outside allowed directories|tool-results/.+ not in ' 2>/dev/null || true)
+    chunk=$(grep -Em 2 'Access denied - path outside allowed directories|tool-results/.+ not in ' < <(head -c 1048576 "$canonical") 2>/dev/null || true)
     if [ -n "$chunk" ]; then
       found=1
       printf '%s\n' "$chunk" | redact_health_stream
@@ -1127,11 +1127,16 @@ if [ "$MODE" = "deep" ]; then
     _FRONTMATTER_FOUND=1
     _FRONTMATTER_SHOWN=$((_FRONTMATTER_SHOWN + 1))
     [ "$_FRONTMATTER_SHOWN" -le 200 ] || continue
-    if head -1 "$f" | grep -q '^---'; then
-      echo "frontmatter=yes path=$(health_path_label "$f")"
-    else
-      echo "frontmatter=MISSING path=$(health_path_label "$f")"
-    fi
+    _first_line=""
+    IFS= read -r _first_line < "$f" || true
+    case "$_first_line" in
+      ---*)
+        echo "frontmatter=yes path=$(health_path_label "$f")"
+        ;;
+      *)
+        echo "frontmatter=MISSING path=$(health_path_label "$f")"
+        ;;
+    esac
   done < <(list_all_skill_files)
   [ "$_FRONTMATTER_FOUND" -eq 1 ] || echo "(none)"
   [ "$_FRONTMATTER_SHOWN" -le 200 ] || echo "skill_frontmatter_truncated: $((_FRONTMATTER_SHOWN - 200))"

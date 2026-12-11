@@ -51,8 +51,11 @@ HEREDOC_OPEN_RE = re.compile(
     r"(python3?|node|ruby|perl|php)\b[^|\n]*?<<-?\s*['\"]?(\w+)['\"]?"
 )
 INSTALL_URL_RE = re.compile(
-    r"raw\.githubusercontent\.com/[^/\s]+/[^/\s]+/([^/\s]+)/"
+    r"raw\.githubusercontent\.com/[^/\s]+/[^/\s]+/([^/\s]+)/([^\s\"'<>)]*)"
 )
+MEDIA_ASSET_EXTS = {
+    ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".mp4", ".mov", ".webm",
+}
 # --exclude requires = or trailing value to avoid matching git's --exclude-standard
 DENYLIST_HINT_RE = re.compile(
     r"(^\s*(skip|exclude)\s*=|\s--exclude=|!\*\.\w+|grep\s+-v\b|--ignore=)",
@@ -578,6 +581,9 @@ def block_install_url(root: Path) -> None:
         text = read_text(path, root, 200_000)
         for i, line in enumerate(text.splitlines(), start=1):
             for m in INSTALL_URL_RE.finditer(line):
+                asset_path = m.group(2).split("?", 1)[0].split("#", 1)[0]
+                if Path(asset_path).suffix.lower() in MEDIA_ASSET_EXTS:
+                    continue
                 findings.append((rel(path, root), i, m.group(1)))
     if not findings:
         print("(no raw.githubusercontent.com refs found)")

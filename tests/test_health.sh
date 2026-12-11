@@ -389,4 +389,23 @@ done
   test ! -e project-helper-marker
 )
 
+# Deleted skills under .trash must not be counted as active skills.
+trash_home="$tmpdir/trash-home"
+trash_repo="$tmpdir/trash-repo"
+mkdir -p "$trash_home/.claude/skills/active-skill" \
+  "$trash_home/.claude/skills/.trash/12345/deleted-skill" \
+  "$trash_repo"
+printf '%s\n' '---' 'name: active-skill' 'description: Active test skill.' '---' '# Active' \
+  > "$trash_home/.claude/skills/active-skill/SKILL.md"
+printf '%s\n' '---' 'name: deleted-skill' 'description: Deleted test skill.' '---' '# Deleted' \
+  > "$trash_home/.claude/skills/.trash/12345/deleted-skill/SKILL.md"
+(
+  cd "$trash_repo"
+  HOME="$trash_home" bash "$ROOT/skills/health/scripts/collect-data.sh" instructions > "$tmpdir/trash.out"
+)
+grep -q 'active-skill/SKILL.md' "$tmpdir/trash.out"
+if grep -q 'deleted-skill/SKILL.md' "$tmpdir/trash.out"; then
+  echo "collect-data.sh included trashed skill under .trash"; exit 1
+fi
+
 echo "health smoke: ok"

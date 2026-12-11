@@ -86,8 +86,12 @@ if compgen -G "$home_dir/.claude/statusline.sh.tmp.*" >/dev/null; then
 fi
 
 # Foreign statusLine already present: keep it intact, no overwrite.
+# Run in a new session (start_new_session=True) so /dev/tty is detached even when
+# `make test` runs from an interactive terminal.
 printf '%s\n' '{"statusLine":{"type":"command","command":"bash ~/foreign.sh"}}' > "$home_dir/.claude/settings.json"
-PATH="$bin_dir" HOME="$home_dir" /bin/bash "$ROOT/scripts/setup-statusline.sh" </dev/null >"$tmpdir/install-foreign.out" 2>"$tmpdir/install-foreign.err"
+PATH="$bin_dir" HOME="$home_dir" python3 -c \
+  'import subprocess, sys; raise SystemExit(subprocess.run(sys.argv[1:], stdin=subprocess.DEVNULL, start_new_session=True).returncode)' \
+  /bin/bash "$ROOT/scripts/setup-statusline.sh" >"$tmpdir/install-foreign.out" 2>"$tmpdir/install-foreign.err"
 grep -q 'keeping existing statusline' "$tmpdir/install-foreign.out"
 python3 -c "import json, sys; data=json.load(open(sys.argv[1])); assert data['statusLine']['command'] == 'bash ~/foreign.sh', data" "$home_dir/.claude/settings.json"
 
