@@ -166,6 +166,7 @@ Für die Statusleiste entfernst du außerdem den Eintrag `statusLine` aus `~/.cl
 ## Unterstützung
 
 - Die direkteste Unterstützung ist der Kauf meiner Mac-Bereinigungs-App [Mole for Mac](https://mole.fit)
+- Nutzt du Coding-Agents auf dem Mac? Schau dir [Clam](https://clam.day/de/) an, einen nativen Mac- und Handy-Client für Claude, Codex und mehr.
 - Wenn dir Waza hilft, freue ich mich über einen Stern, eine [Weiterempfehlung](https://x.com/intent/tweet?url=https://github.com/tw93/Waza&text=Waza%20-%20Tw93%27s%20engineering%20habits%2C%20turned%20into%20your%20skills.) oder ein Issue bzw. einen PR, nachdem du [SCOPE.md](https://github.com/tw93/Waza/blob/main/SCOPE.md) gelesen hast
 - Du kannst auch meinen beiden Katzen TangYuan und Coke eine <a href="https://cats.tw93.fun?name=Waza" target="_blank">Dose Futter 🥩</a> spendieren
 

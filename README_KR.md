@@ -166,6 +166,7 @@ rm -f ~/.claude/rules/clarity.md
 ## 후원 안내
 
 - 제가 만든 유료 Mac 클리너 앱 [Mole for Mac](https://mole.fit)을 이용해 주시는 것이 가장 직접적인 응원입니다
+- Mac에서 코딩 에이전트를 쓰고 계신가요? Claude, Codex 등을 한곳에서 다루는 Mac 및 모바일 네이티브 클라이언트 [Clam](https://clam.day/)도 만나보세요.
 - Waza가 도움이 되었다면 Star를 눌러 주시거나, [공유](https://x.com/intent/tweet?url=https://github.com/tw93/Waza&text=Waza%20-%20Tw93%27s%20engineering%20habits%2C%20turned%20into%20your%20skills.)해 주시거나, [SCOPE.md](https://github.com/tw93/Waza/blob/main/SCOPE.md)를 읽은 뒤 Issue나 PR을 남겨 주세요
 - 고양이 탕위안(TangYuan)과 콜라(Coke)에게 <a href="https://cats.tw93.fun?name=Waza" target="_blank">간식 🥩</a>을 선물할 수도 있습니다
 

@@ -166,6 +166,7 @@ rm -f ~/.claude/rules/clarity.md
 ## 支持
 
 - 最直接的支持方式是购买 [Mole for Mac](https://mole.fit)，这是我开发的 Mac 清理应用
+- 在 Mac 上跑 Coding Agent？试试 [Clam](https://clam.day/zh/)，用原生 Mac 和手机客户端管理 Claude、Codex 等多款 Agent。
 - 如果 Waza 对你有帮助，欢迎点个 Star，[分享给朋友](https://x.com/intent/tweet?url=https://github.com/tw93/Waza&text=Waza%20-%20Tw93%27s%20engineering%20habits%2C%20turned%20into%20your%20skills.)，或者在读过 [SCOPE.md](https://github.com/tw93/Waza/blob/main/SCOPE.md) 后提交 Issue 与 PR
 - 我养了两只猫，汤圆和可乐，如果 Waza 帮到了你，可以给她们加个 <a href="https://cats.tw93.fun?name=Waza" target="_blank">罐头 🥩</a>
 
