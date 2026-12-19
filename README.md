@@ -166,6 +166,7 @@ For the statusline, also remove the `statusLine` entry from `~/.claude/settings.
 ## Support
 
 - The most direct way to support me is getting [Mole for Mac](https://mole.fit), my paid Mac cleanup app
+- Running coding agents on Mac? Meet [Clam](https://clam.day/), a native Mac and phone client for Claude, Codex, and more.
 - If Waza helped you, give it a star, [share it](https://x.com/intent/tweet?url=https://github.com/tw93/Waza&text=Waza%20-%20Tw93%27s%20engineering%20habits%2C%20turned%20into%20your%20skills.), or open an issue or PR after reading [SCOPE.md](https://github.com/tw93/Waza/blob/main/SCOPE.md)
 - I have two cats, TangYuan and Coke, and if Waza has been helpful to you, you can feed them <a href="https://cats.tw93.fun?name=Waza" target="_blank">canned food 🥩</a>
 
