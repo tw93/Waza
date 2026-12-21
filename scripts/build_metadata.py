@@ -10,7 +10,6 @@ Generated files:
   - plugins/waza/.codex-plugin/plugin.json
                                         Codex plugin manifest
   - plugins/waza/skills/               Codex plugin skill mirror
-  - plugins/waza/rules/                Codex plugin rule mirror
   - .agents/plugins/marketplace.json   Codex repo marketplace
   - README.md                          installer URLs on latest release assets
   - package.json                       npm/Pi package metadata pinned to VERSION
@@ -202,10 +201,11 @@ def build_codex_plugin(version: str) -> dict:
     }
 
 
-def build_agy_plugin() -> dict:
+def build_agy_plugin(version: str) -> dict:
     return {
         "$schema": "https://antigravity.google/schemas/v1/plugin.json",
         "name": "waza",
+        "version": version,
         "description": CODEX_DESCRIPTION.replace("Codex", "Antigravity CLI"),
     }
 
@@ -401,7 +401,7 @@ def collect_codex_plugin_tree(
         "plugins/waza/.codex-plugin/plugin.json": codex_plugin_rendered.encode(),
         "plugins/waza/plugin.json": agy_plugin_rendered.encode(),
     }
-    for source_name in ("skills", "rules"):
+    for source_name in ("skills",):
         if not (root / source_name).exists():
             raise SystemExit(
                 f"ERROR: missing required Codex plugin source tree {root / source_name}"
@@ -435,7 +435,7 @@ def main() -> int:
     marketplace = build_marketplace(version, skills)
     rendered = render_json(marketplace)
     codex_plugin_rendered = render_json(build_codex_plugin(version))
-    agy_plugin_rendered = render_json(build_agy_plugin())
+    agy_plugin_rendered = render_json(build_agy_plugin(version))
     codex_marketplace_rendered = render_json(build_codex_marketplace())
     package_rendered = build_package_json(version)
 

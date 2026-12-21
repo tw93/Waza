@@ -85,6 +85,35 @@ download_rule_atomically() {
   STAGED_DOWNLOAD=""
 }
 
+download_antigravity_rule_atomically() {
+  local destination="$1"
+  local raw_download=""
+  STAGED_DOWNLOAD="$(mktemp "${destination}.tmp.XXXXXX")" || return 1
+  curl -fsSL --connect-timeout 10 --max-time 60 "$RAW" -o "$STAGED_DOWNLOAD" || return
+  raw_download="$STAGED_DOWNLOAD"
+  local formatted
+  formatted="$(mktemp "${destination}.tmp.XXXXXX")" || return 1
+  STAGED_DOWNLOAD="$formatted"
+  if ! awk -v label="Waza ${MARKER_LABEL}" '
+    NR == 1 {
+      if ($0 != "---") {
+        print "---"
+        print "trigger: always_on"
+        printf "description: \"%s\"\n", label
+        print "---"
+        print ""
+      }
+    }
+    { print }
+  ' "$raw_download" > "$formatted"; then
+    rm -f "$raw_download"
+    return 1
+  fi
+  rm -f "$raw_download"
+  mv -f "$formatted" "$destination" || return
+  STAGED_DOWNLOAD=""
+}
+
 case "$TARGET" in
   claude-code|claude)
     mkdir -p "$HOME/.claude/rules"
@@ -149,8 +178,8 @@ PYEOF
     ;;
 
   antigravity-cli|antigravity|agy)
-    mkdir -p "$HOME/.gemini/antigravity-cli/rules"
-    download_rule_atomically "$HOME/.gemini/antigravity-cli/rules/${RULE}.md" || download_failed $?
+    mkdir -p "$HOME/.gemini/config/rules"
+    download_antigravity_rule_atomically "$HOME/.gemini/config/rules/${RULE}.md" || download_failed $?
     echo "Waza ${MARKER_LABEL} installed for Antigravity."
     ;;
 

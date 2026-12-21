@@ -30,7 +30,13 @@ for target in claude-code codex antigravity-cli; do
 done
 
 cmp "$ROOT/rules/clarity.md" "$home_dir/.claude/rules/clarity.md"
-cmp "$ROOT/rules/clarity.md" "$home_dir/.gemini/antigravity-cli/rules/clarity.md"
+python3 - "$home_dir/.gemini/config/rules/clarity.md" "$ROOT/rules/clarity.md" <<'PY'
+import sys
+from pathlib import Path
+target, source = map(Path, sys.argv[1:])
+expected = "---\ntrigger: always_on\ndescription: \"Waza Clarity\"\n---\n\n" + source.read_text()
+assert target.read_text() == expected, f'Antigravity rule mismatch: {target.read_text()[:120]!r}'
+PY
 grep -qx 'Keep my other rule.' "$home_dir/.claude/rules/custom.md"
 python3 - "$home_dir/.codex/AGENTS.md" "$ROOT/rules/clarity.md" <<'PY'
 import sys

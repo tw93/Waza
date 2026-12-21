@@ -10,7 +10,6 @@ sync_codex_mirror() {
   local repo="$1"
   rm -rf "$repo/plugins/waza/skills" "$repo/plugins/waza/rules"
   cp -R "$repo/skills" "$repo/plugins/waza/skills"
-  cp -R "$repo/rules" "$repo/plugins/waza/rules"
 }
 
 # Case 1: missing closing frontmatter delimiter.

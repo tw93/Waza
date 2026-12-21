@@ -161,7 +161,7 @@ rm -f ~/.claude/rules/waza-routing.md
 rm -f ~/.claude/rules/clarity.md
 ```
 
-For the statusline, also remove the `statusLine` entry from `~/.claude/settings.json`. For Claude Desktop, delete Waza from Customize > Skills. For Codex rule installs, remove the marked Waza blocks from `~/.codex/AGENTS.md`. For Antigravity, remove the selected rule file from `~/.gemini/antigravity-cli/rules/`. Remove copied rules from other tools' custom instructions. Start a new session after removing a rule.
+For the statusline, also remove the `statusLine` entry from `~/.claude/settings.json`. For Claude Desktop, delete Waza from Customize > Skills. For Codex rule installs, remove the marked Waza blocks from `~/.codex/AGENTS.md`. For Antigravity, remove the selected rule file from `~/.gemini/config/rules/`. Remove copied rules from other tools' custom instructions. Start a new session after removing a rule.
 
 ## Support
 

@@ -161,7 +161,7 @@ rm -f ~/.claude/rules/waza-routing.md
 rm -f ~/.claude/rules/clarity.md
 ```
 
-狀態列還需從 `~/.claude/settings.json` 刪掉 `statusLine` 條目，Claude Desktop 直接在 Customize > Skills 中刪除 Waza，裝過 Codex 規則的，從 `~/.codex/AGENTS.md` 刪掉對應的 Waza 標記塊，Antigravity 從 `~/.gemini/antigravity-cli/rules/` 刪除對應規則檔案，其他工具從自訂指令中移除即可，移除後開啟新會話生效。
+狀態列還需從 `~/.claude/settings.json` 刪掉 `statusLine` 條目，Claude Desktop 直接在 Customize > Skills 中刪除 Waza，裝過 Codex 規則的，從 `~/.codex/AGENTS.md` 刪掉對應的 Waza 標記塊，Antigravity 從 `~/.gemini/config/rules/` 刪除對應規則檔案，其他工具從自訂指令中移除即可，移除後開啟新會話生效。
 
 ## 支持
 

@@ -47,14 +47,14 @@ def should_include_codex_mirror_file(path: Path) -> bool:
 
 
 def iter_codex_source_files(root: Path):
-    """Yield (source_name, source_rel, source_path) for every skills/ and
-    rules/ file that ships in the Codex plugin mirror.
+    """Yield (source_name, source_rel, source_path) for every skills/ file
+    that ships in the shared Codex and Antigravity plugin mirror.
 
     Single owner of the source-side mirror walk: codegen builds the plugin
     tree from it and the verifier compares against it, so inclusion-rule
     changes land in one place.
     """
-    for source_name in ("skills", "rules"):
+    for source_name in ("skills",):
         source_root = root / source_name
         if not source_root.is_dir():
             continue

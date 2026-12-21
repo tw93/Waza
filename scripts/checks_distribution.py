@@ -189,17 +189,37 @@ def check_codex_plugin_manifest(root: Path, expected_version: str):
             "CODEX PLUGIN SKILLS PATH: plugins/waza/.codex-plugin/plugin.json "
             "points at missing plugins/waza/skills/"
         )
-    print(f"ok: Codex plugin manifest pinned to {expected_version}")
+    agy_manifest_path = plugin_root / "plugin.json"
+    if not agy_manifest_path.exists():
+        fail(
+            "MISSING ANTIGRAVITY PLUGIN MANIFEST: expected plugins/waza/plugin.json "
+            "for Antigravity CLI plugin discovery"
+        )
+    agy_manifest = json.loads(agy_manifest_path.read_text())
+    if agy_manifest.get("name") != "waza":
+        fail("ANTIGRAVITY PLUGIN NAME: plugins/waza/plugin.json name must be 'waza'")
+    if agy_manifest.get("version") != expected_version:
+        fail(
+            f"ANTIGRAVITY PLUGIN VERSION DRIFT: plugins/waza/plugin.json has "
+            f"version={agy_manifest.get('version')!r}, expected {expected_version!r}"
+        )
+    print(f"ok: Codex and Antigravity plugin manifests pinned to {expected_version}")
 
 
 def check_codex_plugin_mirror(root: Path):
-    """Byte-compare skills/ and rules/ against the generated plugin mirror.
+    """Byte-compare skills/ against the generated plugin mirror.
 
     The verifier owns its traversal independently from codegen, while both
     share only the declarative cache/noise filter. A broken generator walk
     must not make its oracle agree on an incomplete tree."""
     plugin_root = root / "plugins" / "waza"
-    for source_name in ("skills", "rules"):
+    if (plugin_root / "rules").exists():
+        fail(
+            "STALE PLUGIN RULES MIRROR: plugins/waza/rules/ must not exist "
+            "(Antigravity validates plugin rules/ for frontmatter triggers while "
+            "Waza rules are opt-in via setup-rule.sh). Run scripts/build_metadata.py."
+        )
+    for source_name in ("skills",):
         source_root = root / source_name
         for source_path in sorted(source_root.rglob("*")):
             if not source_path.is_file():
@@ -220,7 +240,7 @@ def check_codex_plugin_mirror(root: Path):
                 )
     # Reverse direction: a mirror file with no source counterpart is stale
     # output that regeneration would delete.
-    for source_name in ("skills", "rules"):
+    for source_name in ("skills",):
         mirror_root = plugin_root / source_name
         if not mirror_root.exists():
             continue
@@ -236,7 +256,7 @@ def check_codex_plugin_mirror(root: Path):
                     f"has no source under {source_name}/. "
                     f"Run scripts/build_metadata.py (no flags) to regenerate."
                 )
-    print("ok: Codex plugin mirror matches skills/ and rules/")
+    print("ok: Codex plugin mirror matches skills/")
 
 
 def check_codex_marketplace(root: Path):

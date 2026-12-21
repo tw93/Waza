@@ -23,10 +23,10 @@ chmod +x "$bin_dir/curl"
 mkdir -p \
   "$home_dir/.claude/rules" \
   "$home_dir/.codex" \
-  "$home_dir/.gemini/antigravity-cli/rules"
+  "$home_dir/.gemini/config/rules"
 printf '%s\n' 'original claude rule' > "$home_dir/.claude/rules/anti-patterns.md"
 printf '%s\n' 'original codex guide' > "$home_dir/.codex/AGENTS.md"
-printf '%s\n' 'original antigravity rule' > "$home_dir/.gemini/antigravity-cli/rules/anti-patterns.md"
+printf '%s\n' 'original antigravity rule' > "$home_dir/.gemini/config/rules/anti-patterns.md"
 
 for target in claude-code codex antigravity-cli; do
   if PATH="$bin_dir" HOME="$home_dir" /bin/bash \
@@ -40,7 +40,7 @@ done
 
 grep -qx 'original claude rule' "$home_dir/.claude/rules/anti-patterns.md"
 grep -qx 'original codex guide' "$home_dir/.codex/AGENTS.md"
-grep -qx 'original antigravity rule' "$home_dir/.gemini/antigravity-cli/rules/anti-patterns.md"
+grep -qx 'original antigravity rule' "$home_dir/.gemini/config/rules/anti-patterns.md"
 
 if find "$home_dir" -name '*.tmp.*' -print -quit | grep -q .; then
   echo "failed installer left a temporary rule file"; exit 1
@@ -69,7 +69,7 @@ done
 
 grep -qx 'original claude rule' "$home_dir/.claude/rules/anti-patterns.md"
 grep -qx 'original codex guide' "$home_dir/.codex/AGENTS.md"
-grep -qx 'original antigravity rule' "$home_dir/.gemini/antigravity-cli/rules/anti-patterns.md"
+grep -qx 'original antigravity rule' "$home_dir/.gemini/config/rules/anti-patterns.md"
 
 if find "$home_dir" -name '*.tmp.*' -print -quit | grep -q .; then
   echo "interrupted installer left a temporary rule file"; exit 1
