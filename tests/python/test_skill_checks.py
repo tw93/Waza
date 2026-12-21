@@ -281,8 +281,10 @@ def write_codex_manifest(root, version="1.2.3", display_name="Waza"):
     (root / "rules" / "waza-routing.md").write_text("routing rule\n")
     (plugin_root / "skills" / "check").mkdir(parents=True)
     (plugin_root / "skills" / "check" / "SKILL.md").write_text("skill body\n")
-    (plugin_root / "rules").mkdir()
-    (plugin_root / "rules" / "waza-routing.md").write_text("routing rule\n")
+    (plugin_root / "plugin.json").write_text(
+        '{"name": "waza", "version": "%s", "description": "Engineering workflow skills.", "skills": "skills"}\n'
+        % version
+    )
     (plugin_dir / "plugin.json").write_text(
         """{
   "name": "waza",
@@ -332,7 +334,7 @@ def write_codex_marketplace(root, source_path="./plugins/waza"):
 def test_codex_plugin_happy_path(tmp_path, capsys):
     write_codex_manifest(tmp_path)
     check_codex_plugin(tmp_path, "1.2.3")
-    assert "ok: Codex plugin manifest pinned to 1.2.3" in capsys.readouterr().out
+    assert "ok: Codex and Antigravity plugin manifests pinned to 1.2.3" in capsys.readouterr().out
 
 
 def test_codex_plugin_ignores_local_cache_files(tmp_path, capsys):
@@ -344,7 +346,7 @@ def test_codex_plugin_ignores_local_cache_files(tmp_path, capsys):
 
     check_codex_plugin(tmp_path, "1.2.3")
 
-    assert "ok: Codex plugin manifest pinned to 1.2.3" in capsys.readouterr().out
+    assert "ok: Codex and Antigravity plugin manifests pinned to 1.2.3" in capsys.readouterr().out
 
 
 def test_codex_plugin_rejects_version_drift(tmp_path, capsys):
