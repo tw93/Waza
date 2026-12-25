@@ -1,6 +1,6 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "waza",
-  "version": "3.44.0",
+  "version": "3.45.0",
   "description": "Engineering workflow skills for Antigravity CLI: think, check, hunt, ui, read, write, learn, and health."
 }
