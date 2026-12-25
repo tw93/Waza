@@ -16,7 +16,7 @@ Fetch any URL or local PDF.
 - Outcome: useful content from a URL or PDF in the exact form requested.
 - Done when: answer is grounded in fetched content, paywall/extraction failures are explicit, and files are saved only when requested or required downstream.
 - Evidence: original URL/path, fetch tier, extracted text/metadata, and fetch warnings.
-- Output: concise summary (for plain "read this" / "看这个链接"), requested quotes/citations, or clean Markdown (for "convert", "全文", "save", "下载"). When the same prompt asks for comparison, translation, extraction, or analysis, fetch first and answer in the same turn.
+- Output: concise summary (for plain "read this" / "看这个链接"), requested quotes/citations (within applicable quotation limits), or clean Markdown (for "convert", "全文", "save", "下载"). For `"原文"`, extraction, or `/learn`, match the requested passage or downstream scope rather than assuming full text. When the same prompt asks for comparison, translation, extraction, or analysis, fetch first and answer in the same turn.
 
 ## Routing
 
@@ -34,7 +34,7 @@ After routing, load `references/read-methods.md` and run the commands for the ch
 
 ## Privacy and Fetch Tiers
 
-- **Default (`fetch.sh URL`)**: local fetch/extract only (`readability-lxml` + `html2text` best; stdlib fallback). Nothing sent to third-party readers.
+- **Default (`fetch.sh URL`)**: local fetch/extract only (`pip install --user readability-lxml html2text` best; stdlib fallback). Nothing sent to third-party readers.
 - **Opt-in (`fetch.sh --use-proxy URL`)**: local -> DeepSeek Fetch (if `DEEPSEEK_API_KEY` set) -> `defuddle.md` -> `r.jina.ai`. Reserve for JS-heavy pages, paywalls, or unreachable sites; third parties receive and may log the URL.
 - **DeepSeek (`scripts/deepseek.py`)**: exits 2 without `DEEPSEEK_API_KEY`. Billed per request; batch deliberately and never send private names, internal URLs, or credentials.
 - Read structured stderr (`[fetch] tier=<name> status=<ok|fail> reason="..."`) on failure.
@@ -42,9 +42,9 @@ After routing, load `references/read-methods.md` and run the commands for the ch
 
 ## Saving, Images & Restyling Extraction
 
-- **Display only by default** (do not mention unsaved status). Save with YAML frontmatter to the user-named dir, `/learn` dir, or session temp dir only when explicitly asked ("save", "download", "保存", "下载"), called from `/learn`, or saved after display (use conversation content, no refetch). Append `-1`, `-2` on collision; report saved path.
-- **Images**: only when explicitly asked ("download images", "带图", "下载图片"), download in parallel to `{md_dir}/{title}-images/` with the same proxy env and report count, path, and failures.
-- **Restyling extraction** ("extract content", "reformat this document"): output clean tagged hierarchy (headings, paragraphs, lists, metrics/dates, image captions) ready for typesetting.
+- **Display only by default** (do not mention unsaved status). Save with YAML frontmatter to the user-named dir, `/learn` dir, or session temp dir only when explicitly asked ("save", "download", "keep this", "保存", "下载"), called from `/learn`, or saved after display (use conversation content, no refetch). Append `-1`, `-2` on collision; never overwrite without confirmation; report saved path.
+- **Images**: only when explicitly asked ("download images", "save images", "带图", "下载图片"), download in parallel to `{md_dir}/{title}-images/` with the same proxy env and report count, path, and failures.
+- **Restyling extraction** ("extract content", "reformat this document", or when the user hands over a document to restyle): output clean tagged hierarchy (headings, paragraphs, lists, metrics/dates, image captions) ready for typesetting.
 
 ## Hard Rules
 
@@ -63,4 +63,4 @@ After routing, load `references/read-methods.md` and run the commands for the ch
 
 ## Output
 
-Reply as normal Markdown in the user's language (raw source language for requested full text), never wrapped in a fenced code block. Default read: source title/platform + URL, 3-6 concise source-grounded bullets, and key dates/numbers/caveats. Full Markdown: metadata header + body.
+Reply as normal Markdown in the user's language (raw source language for requested full text), never wrapped in a fenced code block. Default read: source title/platform + URL, 3-6 concise source-grounded bullets, and key dates/numbers/caveats. Full Markdown (only for explicitly requested full text, whole-document conversion, saving, or downstream use): metadata header (title, author if available, source platform, original URL) + body.

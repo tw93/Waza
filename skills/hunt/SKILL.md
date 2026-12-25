@@ -1,7 +1,7 @@
 ---
 name: hunt
 description: "Finds root cause before any fix. Use when something errors, crashes, regresses, or used to work. Not for code review or new features."
-when_to_use: "排查, 报错, 崩溃, 回归, 截图回归, 判断错误原因, 反复修不好, debug, regression, used to work, broke after update, why broken, not working, fix error, stack trace, 以前是好的"
+when_to_use: "排查, 报错, 崩溃, 回归, 截图回归, 判断错误原因, 判断为什么报错, 反复修不好, debug, regression, used to work, broke after update, why broken, not working, what's wrong, fix error, stack trace, 以前是好的"
 dispatch_intent: "Error, crash, regression, screenshot-reported defect, test failure, stale cache, runtime boundary, why broken"
 ---
 
@@ -34,9 +34,9 @@ For `/hunt`: durable context is hypothesis fuel only; current code, logs, and re
 
 ## Modes
 
-- **Bisect Mode** ("以前是好的", "used to work", "broke after update"): check `git status --short --branch -uall` first; if dirty, run bisect only in a detached temporary worktree (never mutate/stash user work). For a few releases back, read `git diff <last-good>..HEAD -- <path>` first. Run `git bisect` only with a non-interactive pass/fail command and clean up (`git bisect reset` + remove temp worktree).
+- **Bisect Mode** ("以前是好的", "之前是好的", "used to work", "上一次提交还是对的", "broke after update", or a remembered good commit/version): check `git status --short --branch -uall` first; if dirty, run bisect only in a detached temporary worktree (never mutate/stash user work). For a few releases back, read `git diff <last-good>..HEAD -- <path>` first. Run `git bisect` only with a non-interactive pass/fail command and clean up (`git bisect reset` + remove temp worktree).
 - **Repeated Regression / Screenshot Reference Mode** (still broken after a fix, or a "good" screenshot/version is given): list every reported and visible symptom, name the oracle (good commit/build/screenshot), define pass/fail before editing, and state the exact current-vs-reference delta. Keep render/race/font/state regressions in `/hunt`; route purely subjective taste to `/ui`.
-- **Scope Blast Mode** (after every pattern fix, or on "举一反三" / "其他地方有没有同样问题"): extract the bug signature (API, selector, lock, validation skip, boundary) and grep the repo for the same shape. Classify every hit in writing: same bug / safe (why) / unsure (ask). List unrelated bugs surfaced without silently bundling fixes.
+- **Scope Blast Mode** (after every pattern fix, or on "举一反三" / "其他地方有没有同样问题"): extract the bug signature (API, selector, lock, validation skip, boundary) and grep the repo for the same shape. Classify every hit in writing: same bug / safe (why) / unsure (ask); do not claim "fixed" until the blast report is in the output. List unrelated bugs surfaced without silently bundling fixes.
 
 ## Probes, Logging & Domain References
 
@@ -48,9 +48,9 @@ Load domain references before hypothesizing:
 
 | Symptom | Load |
 |---|---|
-| Beachball, freeze, tab-switch stall, idle wake lockup | `references/logging-techniques.md` (Native App Freeze Mode) |
+| Beachball, not responding, freeze, tab-switch stall, first-open lag, idle wake lockup, overlay lockup, frozen-app screenshot | `references/logging-techniques.md` (Native App Freeze Mode) |
 | PDF output, page breaks, font rendering, print layout | `references/rendering-debug.md` |
-| IME state, cursor drift, emoji splitting, encoding | `references/ime-unicode.md` |
+| IME state, cursor drift, emoji splitting, composition events, encoding | `references/ime-unicode.md` |
 
 ## Hard Rules
 
@@ -62,7 +62,7 @@ Load domain references before hypothesizing:
 - **Lifecycle/async/event bugs**: instrument while forming the hypothesis (two static guesses in a row is the hard-stop signal); pure logic bugs stay static.
 - **Magic numbers failing past round 3**: stop tuning and unify into one named token; persistent asymmetry is structural.
 - **Performance complaints**: measure before/after numbers (wall-clock, profile, memory); "feels faster" is not evidence.
-- **Fix within authorized scope**: include prerequisite shared-interface fixes once explained; ask only on scope expansion or behavior tradeoffs; route bundled feature requests separately under the same completion ledger.
+- **Fix within authorized scope**: include prerequisite shared-interface fixes once explained; ask only on scope expansion or behavior tradeoffs (file count alone is not an approval boundary). Keep unrelated refactors separate, and route bundled feature requests separately under the same completion ledger (a bug-fix authorization alone does not authorize an unrequested feature).
 
 ## Gotchas
 
@@ -77,13 +77,13 @@ Load domain references before hypothesizing:
 | Broke on theme/mode/locale toggle, fine after restart | Trace toggle invalidation path before tweaking styles |
 | Code changed, output stayed wrong | Invalidate/version persisted caches or snapshots in the same change |
 | Guard failed for a second unenumerated reason | Enumerate every refusal branch with distinct code, reason, and next step |
-| Log disagreed with user observation | Trust the observation; treat the gap as an un-instrumented path |
+| Log disagreed with user observation | Trust the observation; treat the gap as an un-instrumented path. A happy-path probe proves nothing; a probe that cannot reproduce is an invalid probe, not an absent defect |
 | Patched feature unsupported by run surface | Verify sandbox/entitlement/device support before coding |
 
 ## Output
 
 Write plain prose or short bullets in the user's language (no fenced code blocks or duplicated summaries).
 
-- **Success**: open with status (**resolved**, **resolved with caveats**, or **blocked**, plus commit state), then **Root cause and fix** (`file:line`), **Verification** (command, pass/fail counts, regression test), and **Sibling sweep and caveats**.
-- **Regression guard rule** (for any recurring or previously "fixed" bug): add a regression test, run it **red** on the unfixed code in an isolated checkout/fixture and **green** on the fix (never stash/revert the shared worktree), include a paired positive case for every negative assertion so the test can actually fail, and state why the fix prevents recurrence in the commit message.
+- **Success**: open with status (**resolved**, **resolved with caveats**, or **blocked**, plus commit state), then **Root cause and fix** (`file:line`), **Verification** (command, pass/fail counts, regression test), and **Sibling sweep and caveats** (including why a regression guard was omitted, if any).
+- **Regression guard rule** (for any recurring or previously "fixed" bug): add a regression test, run it **red** on the unfixed code in an isolated checkout/fixture and **green** on the fix (never stash/revert the shared worktree), and state the red run in the output plus why the fix prevents recurrence in the commit message. Guard against silent false passes: verify mid-test assertions actually fail the test (in shell suites, confirm bracket/keyword behavior with a 2-line repro) and pair every negative assertion with a positive case proving it can fail.
 - **Handoff (after 3 failed hypotheses)**: status **blocked**, 1-sentence symptom, each ruled-out hypothesis + test, collected evidence, unknowns, and exact next user action/permission needed.

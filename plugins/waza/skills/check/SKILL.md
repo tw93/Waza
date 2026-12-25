@@ -49,12 +49,12 @@ Pick the matching mode and load its reference only when matched (default diff re
 |---|---|
 | "implement this plan", `/think` handoff | [Plan Execution](#plan-execution-mode) |
 | Diff or PR ready, "review", "看看代码", "合并前" | Default review ([Get the Diff](#get-the-diff)) |
-| "look at issues", "review PRs", "triage", "批量处理", "all repos' issues" | `references/mode-triage.md` |
+| "look at issues", "review PRs", "triage", "批量处理", "all repos' issues", "其他仓库也扫一遍" | `references/mode-triage.md` |
 | "is this worth a release", "值不值得发版" | `references/mode-ship.md` (Release Worthiness) |
 | "commit", "push", "publish", "release", "close issue", "发布表情" | `references/mode-ship.md` (Ship / Release Follow-through) |
-| "audit", "项目体检", "项目评分", "scorecard", "linus review" | `references/mode-audit.md` |
+| "audit", "项目体检", "项目评分", "给项目打分", "深入分析项目代码", "scorecard", "linus review" | `references/mode-audit.md` |
 | Review prompt/skill/model changed; "is review still catching bugs" | `references/incident-ledger.md` (Replay eval) |
-| Document, PDF, prose review | Delegate to `/write` Document Review Mode in the same completion ledger |
+| Document, PDF, prose review | Delegate to `/write` Document Review Mode in the same completion ledger (without `/write`, use available prose capability and name the limitation) |
 
 ## Project Context Extraction
 
@@ -62,7 +62,7 @@ Read public context (manifests, CI workflows, AGENTS/CLAUDE files, release docs)
 
 ## Plan Execution Mode
 
-Activate on explicit execution triggers ("Implement the following plan", "按计划实施", "按照计划", "整", "可以干", "直接改") with a plan body or `/think` handoff. Name the plan, check `git status --short --branch -uall` for blocking drift, execute, and run project verification. When `AGENTS.md` or the thread asks to "commit after review" / "ship if green", proceed to `references/mode-ship.md` after a clean pass without re-asking.
+Activate on explicit execution triggers ("Implement the following plan", "按计划实施", "按照计划", "整", "可以干", "直接改") with a plan body or `/think` handoff. Skip the code review: name the plan, check `git status --short --branch -uall` for drift that makes it unsafe (name the conflict and stop), execute, and run project verification. When `AGENTS.md` or the thread asks to "commit after review" / "ship if green", proceed to `references/mode-ship.md` after a clean pass without re-asking.
 
 ## Get the Diff
 
@@ -85,13 +85,13 @@ State depth before proceeding:
 | **Standard** | 100-500 lines, or 6-10 files | Base + conditional specialists |
 | **Deep** | 500+ lines, 10+ files, or auth/payments/data mutation | Base + all specialists + adversarial pass |
 
-Risk tier overrides size: diffs touching CI, release/signing, updater, auth, billing/license, installers, privilege, or deletion paths always get the heaviest gate plus human maintainer review (`references/project-context.md` Risk tiers). Explicit whole-scope language ("all", "全部", "deep", "深入", "仔细") requires full inventory coverage regardless of size. Pure static content mirrors (versions, dates, 1-for-1 copy) stay quick unless logic, generation rules, or user semantics change.
+Risk tier overrides size: diffs touching CI, release/signing, updater, auth, billing/license, installers, privilege, or deletion paths always get the heaviest gate plus human maintainer review (`references/project-context.md` Risk tiers); an agent's, bot's, or automated reviewer's approval never replaces that review. Explicit whole-scope language ("all", "全部", "deep", "深入", "仔细") requires full inventory coverage regardless of size. Pure static content mirrors (versions, dates, 1-for-1 copy) stay quick unless logic, generation rules, or user semantics change.
 
 ## Scope Drift & Approach Check
 
 1. **Scope verdict** (**on target** / **drift** / **incomplete**): every changed file and new public surface must trace to the stated goal. Unrelated edits, unmentioned helpers/dependencies, or cleanups that sneak in UI/config/workflow/release behavior are drift. Challenge every new knob, file, option, fallback, or abstraction: if removing it keeps the change working, report it as removable.
 2. **Route verdict** (skip if user/docs settled the approach): when findings cluster on one architectural root cause or a simple problem made complex, stop listing patches and state `keep / adjust / replace / insufficient information` first, comparing a real alternative only when it eliminates the whole class cleanly.
-3. **Pattern-fix completeness**: when a diff fixes one instance of a bug class, grep the repo for the same shape and report unswept siblings (hard stop at same risk, advisory if lower). For tricky diff shapes (async completion, deletions, history normalization, non-atomic writes, broad destructive matchers, duplicated derivations, test fidelity, migrations), load the matching section of `references/review-patterns.md`.
+3. **Pattern-fix completeness**: when a diff fixes one instance of a bug class, grep the repo for the same shape and report unswept siblings (hard stop at same risk, advisory if lower). For tricky diff shapes (recurring or hard-to-observe bugs, async completion, deletions, history normalization, non-atomic writes, broad destructive matchers, duplicated derivations, test fidelity, migrations, unknown identifiers), load the matching section of `references/review-patterns.md`.
 4. **Command and install surfaces**: for CLI/installers/mutating commands, check `references/release-surfaces.md` (CLI Command Surface); for skills, plugins, marketplaces, mirrors, or archives, check Packaged Install Surface. Re-run changed CLI commands and read real terminal output.
 
 ## Hard Rules
@@ -105,7 +105,7 @@ Risk tier overrides size: diffs touching CI, release/signing, updater, auth, bil
 - **Destructive auto-execution**: anything marked "safe" or "auto-run" that mutates user-visible state (history, config, preferences, installed apps) must require explicit confirmation.
 - **Source and distribution out of sync**: regenerated mirrors, bundles, archives, release assets, and synchronized version fields must all be rebuilt, tracked, and consistent before declaring done.
 - **Unclear verifier layer or hollow green**: distinguish setup/tooling failures from product failures before blaming the repo; conversely, a skipped job, empty-input vacuously-true assertion, or unopened render is not a pass (at least one non-skipped, non-empty case must exercise the path).
-- **Publishing over open findings**: fix or get explicit confirmation ("known, shipping anyway" + user impact) for every finding discovered in the same run before shipping.
+- **Publishing over open findings**: fix or get explicit confirmation ("known, shipping anyway" + user impact) for every finding discovered in the same run before shipping. A standing release authorization does not cover problems discovered after it was given.
 - **Dependency changes**: flag unrequested new dependencies as drift and unused declared dependencies/SDKs to the maintainer (never silently remove; grep zero refs + get approval + full build). See `references/review-patterns.md` for lockfiles/security PRs.
 - **Safety sinks**: deletion/overwrite of user data or preferences; shell/AppleScript/SQL/URL/path construction from user input; symlink/traversal/sandbox/auth guards; signing, notarization, updater, license, payment, release-asset, CI, or privileged scripts; credential leaks. Verify validation, rollback, and confirmation from entry point to sink.
 
@@ -114,8 +114,8 @@ Risk tier overrides size: diffs touching CI, release/signing, updater, auth, bil
 Every finding requires exact `file:line`, concrete trigger input/state, caller/consumer context, and real senior-PR severity; read commit intent before calling a deliberate change a regression. A clean review with zero findings is complete (`no issues found`); never pad with noise.
 
 - **HIGH / CRITICAL** must show why existing guards (types, validation, framework defaults) do not already block it; otherwise downgrade or drop.
-- **Group by bug class**, highest severity first, listing every same-class `file:line` and total; put unrelated issues under `pre-existing`.
-- **Max 3 review/fix rounds**: from round 2, review only the new diff plus invalidated re-checks, never re-report prior findings. A third round with new bugs stops patching and re-evaluates the approach. Fix recurring classes (or two incident-ledger rows) at their source (lint, gate, type, routed rule).
+- **Group by bug class**, highest severity first, listing every same-class `file:line` and total; put unrelated issues in a separate `pre-existing` list that does not count toward the verdict.
+- **Rounds converge (max 3 rounds)**: from round 2, review only the new diff plus invalidated re-checks, never re-report prior findings. A third round with new bugs stops patching and re-evaluates the approach. Fix recurring classes (or two incident-ledger rows) at their source (lint, gate, type, routed rule).
 
 ## Knowledge Sync & Specialist Review
 
@@ -135,9 +135,9 @@ Write authorization covers necessary fixes in scope without an extra approval ro
 
 ## Platform Operations & Verification
 
-- Derive host CLI/API from public docs; poll CI structurally (`gh run view <id> --json status,conclusion`) rather than piping through `tail`/`head` (which hides exit codes).
-- Run the project's verification command for the changed surface (or discover via `bash <skill-base-dir>/scripts/run-tests.sh`). Report exit status and failure summary. Diagnose failed checks; note missing commands as discovery gaps.
-- **Bug fixes**: require a regression test proven red on the old code, plus an `docs/incidents.md` row when the bug reached users/releases (`references/incident-ledger.md`). Prove expected behavior independently (updating a snapshot is not proof; test new checkers/reviewers on known-good and known-bad cases).
+- Derive host CLI/API from public docs, confirm CI passes before merging, and poll CI structurally (`gh run view <id> --json status,conclusion`) rather than piping through `tail`/`head` (which hides exit codes).
+- Run the project's verification command for the changed surface (or discover via `bash <skill-base-dir>/scripts/run-tests.sh`). Report exit status and failure summary. Diagnose failed checks; note missing commands as discovery gaps (complete read-only reviews with explicit evidence limits, and ask for a command only if unrecoverable from project context).
+- **Bug fixes**: require a regression test proven red on the old code, plus a row in the incident ledger when the defect reached users/releases and the project keeps one (`references/incident-ledger.md`). Prove expected behavior independently (updating a snapshot is not proof; for agent instructions, keyword checks prove text retention only, whereas behavior checks inspect tool actions, resulting files/artifacts, and forbidden side effects; test new checkers/reviewers on known-good and known-bad cases).
 - **Dirty/multi-agent checkout**: verify in an isolated `git worktree add --detach <known-good-commit>` with only your diff applied so unrelated WIP cannot mask breaks.
 
 ## Gotchas

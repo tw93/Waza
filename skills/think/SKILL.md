@@ -28,31 +28,31 @@ For `/think`: current repo state and live docs override memory. Reuse settled du
 
 - **Lightweight Mode** (defined problem, only "how to fix" is open; explicit bug fixes follow `/hunt`): give one recommended fix in 2-3 sentences (`file:line`, why, involved files, one risk), apply Simplicity Gate and the 8-file check, and wait for approval. Upgrade to full mode if >=3 meaningfully distinct approaches exist.
 - **Evaluation Mode** (value, viability, commercialization, or keep/remove judgment for one target): load `references/mode-evaluation.md`.
-- **Triage Mode** (bundle of independently accepted/rejected asks or screenshots): load `references/mode-triage.md`.
+- **Triage Mode** (bundle of independently accepted/rejected asks or screenshots, including "are these worth doing"): load `references/mode-triage.md`.
 
 ## Research & Proposal
 
 - **Lift live config**: read actual config files (`package.json`, `tauri.conf.json`, `.env`, etc.) before quoting any default, env var, or field.
-- **Official solutions & mature references first**: check framework built-ins and live docs before proposing custom code. For hard or repeatedly tuned problems, inspect 2-3 mature open-source/competitor implementations and name the exact mechanism borrowed.
+- **Official solutions & mature references first**: check framework built-ins and live docs before proposing custom code; an existing official solution is the default recommendation unless you can articulate why it falls short for this specific case. For hard or repeatedly tuned problems, inspect 2-3 mature open-source/competitor implementations and name the exact mechanism borrowed.
 - **Intent check (full mode)**: open with 2-3 lines restating the problem, target outcome, and non-goals in your own words (plus 2-4 standard domain terms with one-phrase explanations if outside the user's usual stack).
 - **One recommended approach + one minimal option**: state effort, risk, and reused code; include a second alternative only when a real tradeoff could change the decision. Prefer zero-setup defaults (built-in command/sensible default/doc line) over new hooks, MCP servers, plugins, or config knobs unless you name why zero-setup fails.
 - **Premise collapse & blocking conflicts**: name the most fragile assumption ("This plan assumes X; if X fails, Y happens") and deform the design if load-bearing. Surface genuine requirement conflicts in one sentence instead of silently picking.
-- **Stress-test** (when touching external deps, concurrency, or migrations): check dependency failure, 10x scale bottleneck, and post-launch rollback cost; disclose any surviving failure.
+- **Stress-test** (when touching external deps, concurrency, or migrations): check dependency failure, 10x scale bottleneck, and post-launch rollback cost. If an attack holds, deform the design to survive it; if it shatters the approach, discard it and tell the user why (never present a broken plan without disclosing the failure).
 
 ## Validate & Simplicity Gate
 
-- Flag >8 files or any new service explicitly; draw an ASCII diagram for >3 interacting components (check for cycles); list every required credential/account up front; verify tool availability read-only (mark unavailable access as prerequisite).
+- Flag >8 files or any new service explicitly; draw an ASCII diagram for >3 interacting components (check for cycles); list every required credential/account up front; verify tool availability read-only (do not launch unverified applications, install tools, or mutate state to validate a plan; mark unavailable access as an implementation prerequisite, never as verified).
 - **Simplicity Gate** (skip for 1-file fixes or when minimal option is already chosen): state the 1-line brute-force minimal path (chosen plan must beat it on risk, rollback, or latency, not elegance); tie every try/catch, retry, fallback, or flag to a concrete failure mode; prefer +0 new knobs/services/entities; if workaround machinery exceeds the feature itself, challenge the premise and shrink the plan before asking approval.
 
 ## Implementation Handoff
 
-Make finished plans executable without re-deciding: include interface/schema/config deltas, verification commands and edge-case checks, release/migration follow-through, and rollback steps (naming data impact). For exported handoffs or non-executing environments, include exact file targets, selectors/constants, commands, and visual/artifact pass/fail deltas.
+Make finished plans executable without re-deciding: include interface/schema/config deltas, verification commands and edge-case checks, release/migration follow-through, and rollback steps (naming data impact). For exported handoffs or non-executing environments, include exact file targets, selectors/constants, commands, runtime or visual checklist, risk boundaries, and visual/artifact pass/fail deltas.
 
 When the user explicitly authorizes execution ("Implement the plan", "just do it", "可以干", "直接改", "直接做", "按你说的来", "不用确认", "整") or an execution authorization is still active for the same task, execute without another approval gate once repo drift is checked and no material choice remains open. A settled design alone does not authorize implementation or public actions.
 
 ## Hard Rules
 
-- **No placeholders in approved plans**: ban TBD, TODO, "implement later", or "details TBD".
+- **No placeholders in approved plans**: ban TBD, TODO, "implement later", "similar to step N,", or "details TBD".
 - **Phase independence**: every phase must be independently mergeable and usable if later phases never ship (otherwise ship as one phase; no "Phase 0: investigate/spike" inside a plan).
 - **Errors/bugs route out**: "判断一下" with error/bug context routes to `/hunt` in one line, never Evaluation Mode.
 
