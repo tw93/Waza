@@ -77,3 +77,18 @@ def test_growth_dead_glob_and_unrouted_rule_fail(tmp_path):
     assert "grew past its ceiling" in result.stdout
     assert "paths glob 'gone/**' matches no tracked file" in result.stdout
     assert ".claude/rules/dead.md: not named in AGENTS.md" in result.stdout
+
+
+def test_apfs_collision_and_cumulative_overlap_fail(tmp_path):
+    repo = make_project(tmp_path)
+    set_ceiling(repo)
+    (repo / ".claude" / "rules" / "agents.md").write_text(RULE, encoding="utf-8")
+    (repo / ".claude" / "rules" / "big-a.md").write_text(RULE + ("a" * 71_000) + "\n", encoding="utf-8")
+    (repo / ".claude" / "rules" / "big-b.md").write_text(RULE + ("b" * 71_000) + "\n", encoding="utf-8")
+    with open(repo / "AGENTS.md", "a", encoding="utf-8") as f:
+        f.write("- `.claude/rules/agents.md`\n- `.claude/rules/big-a.md`\n- `.claude/rules/big-b.md`\n")
+    git(repo, "add", ".")
+    result = run(repo)
+    assert result.returncode == 1
+    assert "collides case-insensitively with AGENTS.md/CLAUDE.md" in result.stdout
+    assert "over cumulative cap" in result.stdout

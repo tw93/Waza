@@ -35,7 +35,7 @@ def test_release_guidance_does_not_turn_previous_item_count_into_a_quota() -> No
             "skills/write/references/write-zh-release-notes.md"
         ),
         "shipping mode": read("skills/check/references/mode-ship.md"),
-        "Waza guide": read("AGENTS.md"),
+        "Waza release guide": read("docs/release.md"),
     }
     stale_contracts = (
         "Match the reference release's item count",

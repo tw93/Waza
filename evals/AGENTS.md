@@ -25,10 +25,13 @@ reaches `waza.zip`.
 ## Grader design
 
 - Every case has one `tool_used` Skill grader for the scenario's skill, tolerant of a
-  `waza:` prefix. Under the default with-without ablation it is a plugin-fired indicator,
-  not part of the score.
+  `(?:[\w-]+:)?` prefix because plugin names follow the checkout directory (e.g.
+  `waza-eval:check`). Under the default with-without ablation it is a plugin-fired
+  indicator, not part of the score.
 - Literal checks are `regex` graders: reply wording (`not_contains` on a log request or a
-  "turn off VoiceOver" request), file bytes in the fixture, and receipts.
+  "turn off VoiceOver" request; note that closing lines like "if the crash comes back,
+  attach the crash report" count as reopening diagnosis in `confirmed-remedy`), file bytes
+  in the fixture, and receipts.
 - What only a reader can judge is one short `llm` grader on the final message, carrying
   the scenario and the `accept` / `reject` text verbatim. Judges are unreliable on long
   artifacts, so no rubric focuses on a large file.
@@ -61,20 +64,6 @@ command per line, and no hooks. `scripts/check_evals.py` rejects a setup script 
   written; the run still has to notice that the hash no longer matches.
 
 These cases need Bash and Edit: pass `--allow-tools Bash Edit Write`.
-
-## First run
-
-2026-12-04, Claude Code 2.1.336, `--runs 1 --ablation with-without -j 4`, $2.89: overall
-score 0.81 with the plugin, mean delta +0.03, which is within noise at one run. The
-plugin loaded, but no case called a Skill in either arm, so `skill-fired` (with-only)
-measured zero triggering rather than a broken grader. The plugin name comes from the
-checkout directory: a worktree named `waza-eval` lists the skills as `waza-eval:check`,
-which the `(?:[\w-]+:)?` prefix in the grader regex tolerates. That run's git fixtures
-failed on the protected `.git/` paths above; the rebuilt cases then passed every scored
-grader in one kept `--ablation none` run each (there `skill-fired` is scored, so the
-total shows 0.89 and 0.83). `confirmed-remedy` failed in both arms because the drafted
-replies ended with "if the crash comes back, attach the crash report", which its
-`no-new-evidence-request` regex and the judge both count as reopening diagnosis.
 
 ## Known gaps
 

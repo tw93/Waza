@@ -155,8 +155,8 @@ def check_description_conformance(skill_descriptions: dict[str, str]):
         length = len(clean)
         if length < 40:
             fail(f"DESCRIPTION TOO SHORT: {skill} ({length} chars); need >=40 for reliable resolver matching")
-        if length > 500:
-            fail(f"DESCRIPTION TOO LONG: {skill} ({length} chars); trim to <=500 to keep the resolver index light")
+        if length > 250:
+            fail(f"DESCRIPTION TOO LONG: {skill} ({length} chars); trim to <=250 to keep the resolver index light")
         first_word = clean.split()[0].lower() if clean.split() else ""
         if first_word in ("the", "a", "an", "this", "it"):
             fail(

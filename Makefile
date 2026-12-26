@@ -12,6 +12,8 @@ test: verify-docs verify-generated verify-routing verify-scripts verify-unit $(S
 
 verify-docs:
 	python3 scripts/verify_skills.py --root .
+	python3 scripts/check_guidance_budget.py
+	python3 scripts/check_guidance_budget.py --self-test
 
 # Python unit tests. Live in tests/python/ and target the small pure-logic
 # pieces of verify_skills and build_metadata that the shell smoke tests
