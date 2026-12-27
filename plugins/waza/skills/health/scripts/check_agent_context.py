@@ -466,13 +466,20 @@ def project_relative_files(root: Path) -> tuple[list[str], bool]:
     return paths, False
 
 
+RULE_INJECTION_CHAR_CAP = 140_000
+CASE_COLLISION_RULE_STEMS = frozenset({"agents", "claude"})
+SKILL_DESCRIPTION_CHAR_CAP = 250
+MEMORY_INDEX_LINE_CAP = 200
+MEMORY_INDEX_CHAR_CAP = 12_000
+
+
 def summarize_rule_context(
     rule_roots: list[tuple[str, Path]], root: Path
 ) -> tuple[str, list[str]]:
     path_counts: Counter[str] = Counter()
     path_words: Counter[str] = Counter()
     path_units: Counter[str] = Counter()
-    rule_entries: list[tuple[str, int, int, list[re.Pattern[str]]]] = []
+    rule_entries: list[tuple[str, int, int, int, list[re.Pattern[str]]]] = []
     scoped_files = 0
     scoped_words = 0
     scoped_units = 0
@@ -492,10 +499,17 @@ def summarize_rule_context(
             seen_rules.add(canonical)
             rule_files.append((scope, path))
     selector_count = 0
+    case_collisions: list[str] = []
+    truncation_rules: list[str] = []
     for scope, path in rule_files:
         text = read(path)
+        chars = len(text)
         words = len(text.split())
         units = context_units(text)
+        if path.stem.lower() in CASE_COLLISION_RULE_STEMS:
+            case_collisions.append(f"{scope}:{path.name}")
+        if chars > RULE_INJECTION_CHAR_CAP:
+            truncation_rules.append(f"{scope}:{path.name} chars={chars}")
         paths = rule_paths(text)
         if paths:
             scoped_files += 1
@@ -505,6 +519,7 @@ def summarize_rule_context(
             rule_entries.append(
                 (
                     f"{scope}:{path.name}",
+                    chars,
                     words,
                     units,
                     [selector_pattern(selector) for selector in paths],
@@ -524,14 +539,14 @@ def summarize_rule_context(
         key=lambda selector: (path_units[selector], path_counts[selector], selector),
         reverse=True,
     )
-    effective_loads: list[tuple[int, int, str, list[str]]] = []
+    effective_loads: list[tuple[int, int, int, str, list[str]]] = []
     project_files, project_files_truncated = project_relative_files(root)
     match_evaluations = 0
     match_budget_exhausted = False
     matched_rules: set[str] = set()
     for relative in project_files:
-        matching: list[tuple[str, int, int]] = []
-        for name, words, units, patterns in rule_entries:
+        matching: list[tuple[str, int, int, int]] = []
+        for name, chars, words, units, patterns in rule_entries:
             matched = False
             for pattern in patterns:
                 if match_evaluations >= MAX_CONTEXT_MATCH_EVALUATIONS:
@@ -544,30 +559,49 @@ def summarize_rule_context(
             if match_budget_exhausted:
                 break
             if matched:
-                matching.append((name, words, units))
+                matching.append((name, chars, words, units))
                 matched_rules.add(name)
         if match_budget_exhausted:
             break
         if matching:
             effective_loads.append(
                 (
-                    sum(units for _, _, units in matching),
-                    sum(words for _, words, _ in matching),
+                    sum(units for _, _, _, units in matching),
+                    sum(words for _, _, words, _ in matching),
+                    sum(chars for _, chars, _, _ in matching),
                     relative,
-                    [name for name, _, _ in matching],
+                    [name for name, _, _, _ in matching],
                 )
             )
-    effective_loads.sort(key=lambda item: (item[0], item[2]), reverse=True)
+    effective_loads.sort(key=lambda item: (item[0], item[3]), reverse=True)
+    by_chars = max(effective_loads, key=lambda item: item[2], default=None)
+    max_effective_chars = by_chars[2] if by_chars is not None else 0
     # A project rule whose selectors match no project file never loads. Global rules are
     # exempt (they target other projects too), and a truncated walk proves nothing.
     dead_rules: list[str] = []
     if not project_files_truncated and not match_budget_exhausted:
         dead_rules = sorted(
             name
-            for name, _, _, _ in rule_entries
+            for name, _, _, _, _ in rule_entries
             if name.startswith("project:") and name not in matched_rules
         )
     findings: list[str] = []
+    if case_collisions:
+        findings.append(
+            "rule stems collide case-insensitively with AGENTS.md/CLAUDE.md on APFS/NTFS: "
+            + ", ".join(safe_label(item) for item in case_collisions)
+        )
+    if truncation_rules:
+        findings.append(
+            f"rules exceed {RULE_INJECTION_CHAR_CAP}-char silent truncation cap: "
+            + ", ".join(safe_label(item) for item in truncation_rules[:5])
+        )
+    if by_chars is not None and by_chars[2] > RULE_INJECTION_CHAR_CAP and len(by_chars[4]) > 1:
+        findings.append(
+            f"one project path exceeds {RULE_INJECTION_CHAR_CAP}-char cumulative truncation cap: "
+            f"{safe_label(by_chars[3])} chars={by_chars[2]} "
+            f"rules={safe_label(','.join(by_chars[4]))}"
+        )
     if dead_rules:
         findings.append(
             "path rules match no project file and never load: "
@@ -594,7 +628,7 @@ def summarize_rule_context(
             f"context_units={path_units[ranked[0]]}"
         )
     if effective_loads and effective_loads[0][0] > 10_000:
-        units, words, relative, matching_rules = effective_loads[0]
+        units, words, _chars, relative, matching_rules = effective_loads[0]
         findings.append(
             "one project path loads more than 10000 effective context units: "
             f"{relative} words={words} context_units={units} "
@@ -625,6 +659,8 @@ def summarize_rule_context(
         f"path_scoped_rule_words: {scoped_words}",
         f"path_scoped_rule_context_units: {scoped_units}",
         f"path_rules_matching_nothing: {len(dead_rules)}",
+        f"case_collision_rule_files: {len(case_collisions)}",
+        f"max_effective_path_chars: {max_effective_chars}",
         f"always_loaded_rule_files: {always_files}",
         f"always_loaded_rule_words: {always_words}",
         f"always_loaded_rule_context_units: {always_units}",
@@ -645,10 +681,10 @@ def summarize_rule_context(
     if not effective_loads:
         lines.append("  (none)")
     else:
-        for units, words, relative, matching_rules in effective_loads[:10]:
+        for units, words, chars, relative, matching_rules in effective_loads[:10]:
             lines.append(
                 f"  path={safe_label(relative)} words={words} "
-                f"context_units={units} "
+                f"context_units={units} chars={chars} "
                 f"rules={safe_label(','.join(matching_rules))}"
             )
     lines.append("path_context_findings:")
@@ -823,6 +859,166 @@ def summarize_skill_duplicates(root: Path, home: Path) -> tuple[str, list[str]]:
         lines.append("broken_skill_link_paths:")
         lines.extend(f"  {display_path(path, root, home)}" for path in broken_links)
     return ("WARN" if duplicate_lines or cross_runtime_conflicts or broken_links else "PASS"), lines
+
+
+def parse_skill_description(text: str) -> str:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ""
+    index = 1
+    while index < len(lines):
+        line = lines[index]
+        if line.strip() == "---":
+            return ""
+        if not line.startswith("description:"):
+            index += 1
+            continue
+        raw = line.split(":", 1)[1].strip()
+        if raw not in {">", ">-", ">+", "|", "|-", "|+"}:
+            return raw.strip("\"'")[:4_000]
+        index += 1
+        chunks: list[str] = []
+        while index < len(lines):
+            cont = lines[index]
+            if cont.strip() == "---" or (cont and not cont[0].isspace()):
+                break
+            chunks.append(cont.strip())
+            index += 1
+        return " ".join(c for c in chunks if c)[:4_000]
+    return ""
+
+
+def summarize_skill_hygiene(root: Path, home: Path) -> tuple[str, list[str]]:
+    direct_roots = [
+        root / ".claude" / "skills",
+        root / ".agents" / "skills",
+        root / ".codex" / "skills",
+        root / ".cursor" / "skills",
+        home / ".claude" / "skills",
+        home / ".agents" / "skills",
+        home / ".codex" / "skills",
+        home / ".cursor" / "skills",
+        home / ".gemini" / "config" / "skills",
+    ]
+    seen_skills: set[Path] = set()
+    oversized: list[str] = []
+    non_skill_dirs: list[str] = []
+    total_chars = 0
+    scanned = 0
+    for skill_root in direct_roots:
+        if resolve_audit_dir(skill_root) is None:
+            continue
+        for child in sorted(skill_root.iterdir()):
+            if child.name.startswith(".") or child.name in {"__pycache__", "node_modules"}:
+                continue
+            if broken_symlink(child):
+                continue
+            resolved_dir = resolve_audit_dir(child)
+            if resolved_dir is None:
+                continue
+            skill_md = resolve_audit_file(child / "SKILL.md")
+            if skill_md is None:
+                has_nested = (
+                    resolve_audit_dir(resolved_dir / "skills") is not None
+                    and any((resolved_dir / "skills").glob("*/SKILL.md"))
+                ) or resolve_audit_dir(resolved_dir / "plugins") is not None
+                if not has_nested:
+                    non_skill_dirs.append(display_path(child, root, home))
+                continue
+            if skill_md in seen_skills:
+                continue
+            seen_skills.add(skill_md)
+            desc = parse_skill_description(read(skill_md, 16_000))
+            if not desc:
+                continue
+            scanned += 1
+            total_chars += len(desc)
+            if len(desc) > SKILL_DESCRIPTION_CHAR_CAP:
+                oversized.append(f"{display_path(child / 'SKILL.md', root, home)} chars={len(desc)}")
+    status = "WARN" if oversized or non_skill_dirs else "PASS"
+    lines = [
+        "=== SKILL HYGIENE ===",
+        f"skill_hygiene_status: {status}",
+        f"active_skill_descriptions_scanned: {scanned}",
+        f"total_skill_description_chars: {total_chars}",
+        f"oversized_skill_descriptions: {len(oversized)}",
+    ]
+    if oversized:
+        lines.append("oversized_skill_description_paths:")
+        lines.extend(f"  {item}" for item in oversized[:20])
+    lines.append(f"non_skill_directories: {len(non_skill_dirs)}")
+    if non_skill_dirs:
+        lines.append("non_skill_directory_paths:")
+        lines.extend(f"  {item}" for item in non_skill_dirs[:20])
+    return status, lines
+
+
+_MEMORY_MARKUP_RE = re.compile(r"^(?:#.*|---+|[|:\-\s]+|```\w*|[-*]|\d+\.)$")
+
+
+def _countable_line(line: str) -> str:
+    norm = " ".join(line.split())
+    if len(norm) < 12 or _MEMORY_MARKUP_RE.match(norm):
+        return ""
+    return norm
+
+
+def summarize_memory_index(
+    root: Path, home: Path, guide_paths: list[Path]
+) -> tuple[str, list[str]]:
+    project_key = re.sub(r"[/_]", "-", str(root)).lstrip("-")
+    mem_candidate = home / ".claude" / "projects" / f"-{project_key}" / "memory" / "MEMORY.md"
+    mem_file = resolve_audit_file(mem_candidate)
+    if mem_file is None:
+        return "PASS", [
+            "=== MEMORY INDEX HYGIENE ===",
+            "memory_index_status: PASS",
+            "memory_index_present: no",
+        ]
+    mem_text = read(mem_file)
+    line_count = len(mem_text.splitlines())
+    char_count = len(mem_text)
+    guide_norms: set[str] = set()
+    for gpath in guide_paths:
+        if resolve_audit_file(gpath) is None:
+            continue
+        for gline in read(gpath).splitlines():
+            norm = _countable_line(gline)
+            if norm:
+                guide_norms.add(norm)
+    dup_count = 0
+    for mline in mem_text.splitlines():
+        norm = _countable_line(mline)
+        if norm and norm in guide_norms:
+            dup_count += 1
+    over_line_cap = line_count > MEMORY_INDEX_LINE_CAP
+    over_char_cap = char_count > MEMORY_INDEX_CHAR_CAP
+    findings: list[str] = []
+    if over_line_cap:
+        findings.append(
+            f"MEMORY.md has {line_count} lines (exceeds {MEMORY_INDEX_LINE_CAP}-line auto-load truncation threshold)"
+        )
+    if over_char_cap:
+        findings.append(
+            f"MEMORY.md has {char_count} chars (exceeds {MEMORY_INDEX_CHAR_CAP}-char lean index budget; move topic prose to topic files)"
+        )
+    if dup_count > 0:
+        findings.append(
+            f"MEMORY.md repeats {dup_count} line(s) verbatim from AGENTS.md/CLAUDE.md"
+        )
+    status = "WARN" if findings else "PASS"
+    lines = [
+        "=== MEMORY INDEX HYGIENE ===",
+        f"memory_index_status: {status}",
+        "memory_index_present: yes",
+        f"memory_index_lines: {line_count}",
+        f"memory_index_chars: {char_count}",
+        f"memory_index_over_200_line_cap: {'yes' if over_line_cap else 'no'}",
+        f"memory_index_duplicate_instruction_lines: {dup_count}",
+        "memory_index_findings:",
+    ]
+    lines.extend(f"  {item}" for item in (findings or ["(none)"]))
+    return status, lines
 
 
 def parse_codex_config(
@@ -1794,6 +1990,16 @@ def main() -> int:
         print(safe_label(line, 2_000))
 
     for line in duplicate_lines:
+        print(safe_label(line, 2_000))
+
+    _, skill_hygiene_lines = summarize_skill_hygiene(root, home)
+    for line in skill_hygiene_lines:
+        print(safe_label(line, 2_000))
+
+    _, memory_index_lines = summarize_memory_index(
+        root, home, [global_claude, global_codex_agents, agents, claude, *nested_agents]
+    )
+    for line in memory_index_lines:
         print(safe_label(line, 2_000))
 
     _, pi_lines = summarize_pi_surface(root, home)

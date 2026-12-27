@@ -124,3 +124,39 @@ def test_head_compares_two_commits_regardless_of_the_working_tree(tmp_path: Path
     assert "moved_lines_head: HEAD" in committed.stdout
     assert "moved_lines_missing: 2" in committed.stdout
     assert "Never delete files under data/ without a backup." in committed.stdout
+
+
+def test_claude_references_counted_by_default_even_when_gitignored(tmp_path: Path):
+    repo = make_repo(tmp_path)
+    (repo / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+    git(repo, "add", ".gitignore")
+    git(repo, "commit", "-q", "-m", "ignore claude")
+
+    (repo / "AGENTS.md").write_text(
+        "- Never delete files under data/ without a backup.\n"
+        "- Release notes follow the last published release.\n",
+        encoding="utf-8",
+    )
+    refs = repo / ".claude" / "references"
+    refs.mkdir(parents=True)
+    (refs / "site-history.md").write_text(
+        "# Site History\n\n- The site uses one accent color.\n",
+        encoding="utf-8",
+    )
+
+    result = run(repo)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "moved_lines_missing: 0" in result.stdout
+
+
+def test_tracked_instruction_symlink_is_not_reported_missing(tmp_path: Path):
+    repo = make_repo(tmp_path)
+    gh = repo / ".github"
+    gh.mkdir()
+    (gh / "copilot-instructions.md").symlink_to("../AGENTS.md")
+    git(repo, "add", ".github/copilot-instructions.md")
+    git(repo, "commit", "-q", "-m", "add copilot symlink")
+
+    result = run(repo)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "moved_lines_missing: 0" in result.stdout

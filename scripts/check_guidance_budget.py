@@ -23,7 +23,8 @@ references only through the routing lines in the root AGENTS.md. So:
   with the maintainer's approval in that change; a ceiling whose file is gone fails;
 - every `paths:` glob in .claude/rules matches at least one tracked file, so no rule silently stops loading
   (FORK_ONLY_GLOBS lists the exact globs, in rules shared byte for byte with a fork, whose paths exist only there);
-- every .claude/rules and .claude/references file is named in the root AGENTS.md;
+- every .claude/rules file is named in the root AGENTS.md, and every .claude/references file is
+  reachable from AGENTS.md, a routed rule, a project skill, or another reachable reference;
 - every .agents/skills entry resolves to a SKILL.md.
 
 Owns the post-prune size freeze and rule routing receipt. Read-only: it runs `git ls-files` and writes
@@ -95,9 +96,15 @@ def check(root: Path, tracked: list[str], ceilings: dict[str, int]) -> list[str]
             failures.append(f"{rel}: {size} chars, grew past its ceiling {ceiling}")
         elif ceiling is None and is_rule and size > TARGET:
             failures.append(f"{rel}: {size} chars, over the {TARGET} target with no recorded ceiling")
-    if "AGENTS.md" not in ceilings and (root / "AGENTS.md").exists():
-        size = len((root / "AGENTS.md").read_text(encoding="utf-8"))
-        failures.append(f"AGENTS.md: no ceiling recorded; add \"AGENTS.md\": {size} to CEILINGS")
+    tracked_guides = sorted(
+        f for f in tracked if f == "AGENTS.md" or f.endswith("/AGENTS.md")
+    )
+    if not tracked_guides and (root / "AGENTS.md").exists():
+        tracked_guides = ["AGENTS.md"]
+    for guide_rel in tracked_guides:
+        if guide_rel not in ceilings and (root / guide_rel).exists():
+            size = len((root / guide_rel).read_text(encoding="utf-8"))
+            failures.append(f'{guide_rel}: no ceiling recorded; add "{guide_rel}": {size} to CEILINGS')
     for rel in ceilings:
         if not (root / rel).exists():
             failures.append(f"{rel}: has a ceiling but no file; drop the entry")
@@ -139,11 +146,39 @@ def check(root: Path, tracked: list[str], ceilings: dict[str, int]) -> list[str]
     for pattern in sorted(FORK_ONLY_GLOBS - all_globs):
         failures.append(f"FORK_ONLY_GLOBS: {pattern!r} is in no rule's paths:; drop the entry")
 
-    agents = (root / "AGENTS.md").read_text(encoding="utf-8")
-    for path in rules + sorted((root / ".claude" / "references").glob("*.md")):
+    agents = (root / "AGENTS.md").read_text(encoding="utf-8") if (root / "AGENTS.md").exists() else ""
+    routed_rules: list[Path] = []
+    for path in rules:
         rel = path.relative_to(root).as_posix()
         if f"`{rel}`" not in agents:
             failures.append(f"{rel}: not named in AGENTS.md; add a one-line trigger so Codex and Cursor can reach it")
+        else:
+            routed_rules.append(path)
+
+    references = sorted((root / ".claude" / "references").glob("*.md"))
+    if references:
+        seed_texts = [agents]
+        for guide_rel in tracked_guides:
+            if guide_rel != "AGENTS.md" and (root / guide_rel).exists():
+                seed_texts.append((root / guide_rel).read_text(encoding="utf-8"))
+        for rpath in routed_rules:
+            seed_texts.append(rpath.read_text(encoding="utf-8"))
+        for spath in sorted((root / ".claude" / "skills").glob("*/SKILL.md")):
+            seed_texts.append(spath.read_text(encoding="utf-8"))
+        ref_by_rel = {p.relative_to(root).as_posix(): p for p in references}
+        reachable: set[str] = set()
+        queue = list(seed_texts)
+        while queue:
+            doc = queue.pop()
+            for rel, rpath in ref_by_rel.items():
+                if rel not in reachable and f"`{rel}`" in doc:
+                    reachable.add(rel)
+                    queue.append(rpath.read_text(encoding="utf-8"))
+        for rel in sorted(ref_by_rel):
+            if rel not in reachable:
+                failures.append(
+                    f"{rel}: not reachable from AGENTS.md or any routed rule; add a backticked `{rel}` trigger"
+                )
 
     skills = root / ".agents" / "skills"
     if skills.is_dir():
@@ -161,16 +196,20 @@ def tracked_files() -> list[str]:
 def self_test() -> int:
     tracked = tracked_files()
     base = dict(CEILINGS)
-    if (ROOT / "AGENTS.md").exists():
-        base.setdefault("AGENTS.md", len((ROOT / "AGENTS.md").read_text(encoding="utf-8")))
+    for guide_rel in [f for f in tracked if f == "AGENTS.md" or f.endswith("/AGENTS.md")] or ["AGENTS.md"]:
+        if (ROOT / guide_rel).exists():
+            base.setdefault(guide_rel, len((ROOT / guide_rel).read_text(encoding="utf-8")))
 
     def copy() -> Path:
         tmp = Path(tempfile.mkdtemp(prefix="guidance-budget-"))
-        for rel in [r for r in base if not r.startswith(".claude/")] + ["AGENTS.md"]:
+        guide_rels = set(r for r in base if not r.startswith(".claude/")) | {
+            f for f in tracked if f == "AGENTS.md" or f.endswith("/AGENTS.md")
+        } | {"AGENTS.md"}
+        for rel in sorted(guide_rels):
             if (ROOT / rel).exists():
                 (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(ROOT / rel, tmp / rel)
-        for sub in (".claude/rules", ".claude/references"):
+        for sub in (".claude/rules", ".claude/references", ".claude/skills"):
             if (ROOT / sub).is_dir():
                 shutil.copytree(ROOT / sub, tmp / sub)
         (tmp / ".agents" / "skills").mkdir(parents=True)
@@ -198,6 +237,11 @@ def self_test() -> int:
         needed = max(10, base["AGENTS.md"] - len(text) + 1)
         guide.write_text(text + ("x" * needed), encoding="utf-8")
 
+    def nested_without_ceiling(tmp: Path) -> None:
+        (tmp / "zz-sub").mkdir(parents=True, exist_ok=True)
+        (tmp / "zz-sub" / "AGENTS.md").write_text("# Sub\n", encoding="utf-8")
+        EXTRA_TRACKED.append("zz-sub/AGENTS.md")
+
     cases = {
         "rule over the hard cap": (lambda t: rule(t, "zz-huge.md", "x" * (HARD_CAP + 1)), "hard cap"),
         "overlapping rules over cumulative cap": (overlapping_rules, "over cumulative cap"),
@@ -213,7 +257,11 @@ def self_test() -> int:
         "unrouted reference": (
             lambda t: (t / ".claude" / "references").mkdir(parents=True, exist_ok=True)
             or (t / ".claude" / "references" / "zz-orphan.md").write_text("x\n"),
-            "zz-orphan.md: not named in AGENTS.md",
+            "zz-orphan.md: not reachable from AGENTS.md",
+        ),
+        "nested guide without ceiling": (
+            nested_without_ceiling,
+            "zz-sub/AGENTS.md: no ceiling recorded",
         ),
         "skill link without SKILL.md": (lambda t: (t / ".agents" / "skills" / "broken").mkdir(), "broken: does not resolve"),
         "stale fork-only glob": (lambda t: FORK_ONLY_GLOBS.add("zz/never/in/a/rule/**"), "is in no rule's paths:"),
@@ -225,10 +273,11 @@ def self_test() -> int:
     shutil.rmtree(clean)
     for name, (inject, expected) in cases.items():
         CEILINGS_EXTRA.clear()
+        EXTRA_TRACKED.clear()
         saved_fork_only = set(FORK_ONLY_GLOBS)
         tmp = copy()
         inject(tmp)
-        failures = check(tmp, tracked, {**base, **CEILINGS_EXTRA})
+        failures = check(tmp, tracked + EXTRA_TRACKED, {**base, **CEILINGS_EXTRA})
         # Each defect must be reported by its own check, not by another one it trips on the way.
         needles = expected if isinstance(expected, tuple) else (expected,)
         if not any(all(n in line for n in needles) for line in failures):
@@ -246,6 +295,7 @@ def self_test() -> int:
 
 
 CEILINGS_EXTRA: dict[str, int] = {}
+EXTRA_TRACKED: list[str] = []
 
 
 def main() -> int:

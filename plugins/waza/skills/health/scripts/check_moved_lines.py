@@ -36,6 +36,7 @@ INSTRUCTION_GLOBS = (
     "*/CLAUDE.md",
     "GEMINI.md",
     ".claude/rules/*.md",
+    ".claude/references/*.md",
     ".claude/skills/*.md",
     ".agents/*.md",
     ".cursor/rules/*",
@@ -73,10 +74,16 @@ def git(root: Path, *args: str) -> bytes:
 
 
 def tree_files(root: Path, base: str, extra: list[str]) -> dict[str, list[str]]:
-    names = git(root, "ls-tree", "-r", "-z", "--name-only", base).split(b"\0")
+    entries = git(root, "ls-tree", "-r", "-z", base).split(b"\0")
     files: dict[str, list[str]] = {}
-    for raw in names:
-        name = raw.decode("utf-8", errors="replace")
+    for raw in entries:
+        if not raw or b"\t" not in raw:
+            continue
+        meta, raw_name = raw.split(b"\t", 1)
+        mode = meta.split(b" ", 1)[0]
+        if mode == b"120000":
+            continue
+        name = raw_name.decode("utf-8", errors="replace")
         if name and is_instruction(name, extra):
             content = git(root, "show", f"{base}:{name}")[:MAX_FILE_BYTES]
             files[name] = content.decode("utf-8", errors="replace").splitlines()
@@ -84,13 +91,23 @@ def tree_files(root: Path, base: str, extra: list[str]) -> dict[str, list[str]]:
 
 
 def current_files(root: Path, extra: list[str]) -> dict[str, list[str]]:
-    names = git(
-        root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
-    ).split(b"\0")
+    names = [
+        raw.decode("utf-8", errors="replace")
+        for raw in git(
+            root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
+        ).split(b"\0")
+    ]
+    # Include on-disk .claude/{rules,references} files even when .claude/ is in .gitignore
+    # and new files have not been `git add -f` staged yet.
+    for claude_sub in (".claude/rules", ".claude/references"):
+        sub_dir = root / claude_sub
+        if sub_dir.is_dir() and not sub_dir.is_symlink():
+            for candidate in sorted(sub_dir.rglob("*.md")):
+                if not candidate.is_symlink() and candidate.is_file():
+                    names.append(candidate.relative_to(root).as_posix())
     files: dict[str, list[str]] = {}
     resolved_root = root.resolve()
-    for raw in names:
-        name = raw.decode("utf-8", errors="replace")
+    for name in dict.fromkeys(names):
         if not name or not is_instruction(name, extra):
             continue
         path = root / name

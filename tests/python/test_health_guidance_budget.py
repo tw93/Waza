@@ -92,3 +92,36 @@ def test_apfs_collision_and_cumulative_overlap_fail(tmp_path):
     assert result.returncode == 1
     assert "collides case-insensitively with AGENTS.md/CLAUDE.md" in result.stdout
     assert "over cumulative cap" in result.stdout
+
+
+def test_nested_agents_requires_ceiling_and_two_hop_reference_passes(tmp_path):
+    repo = make_project(tmp_path)
+    (repo / "site").mkdir()
+    (repo / "site" / "AGENTS.md").write_text("# Site Guide\n", encoding="utf-8")
+    (repo / ".claude" / "references").mkdir(parents=True)
+    (repo / ".claude" / "references" / "source-details.md").write_text("# Details\n", encoding="utf-8")
+    with open(repo / ".claude" / "rules" / "source.md", "a", encoding="utf-8") as f:
+        f.write("- History in `.claude/references/source-details.md`.\n")
+    set_ceiling(repo)
+    git(repo, "add", ".")
+
+    missing_nested = run(repo)
+    assert missing_nested.returncode == 1
+    assert 'add "site/AGENTS.md": 13 to CEILINGS' in missing_nested.stdout
+
+    gate = repo / "scripts" / "check_guidance_budget.py"
+    gate.write_text(
+        gate.read_text(encoding="utf-8").replace(
+            'CEILINGS: dict[str, int] = {',
+            'CEILINGS: dict[str, int] = {"site/AGENTS.md": 13, ',
+        ),
+        encoding="utf-8",
+    )
+    ok = run(repo)
+    assert ok.returncode == 0, ok.stdout
+    assert ok.stdout.strip() == "guidance-budget-ok"
+
+    (repo / ".claude" / "references" / "orphan.md").write_text("# Orphan\n", encoding="utf-8")
+    orphan = run(repo)
+    assert orphan.returncode == 1
+    assert ".claude/references/orphan.md: not reachable from AGENTS.md" in orphan.stdout
